@@ -490,7 +490,7 @@ public sealed partial class MainWindow
                 }
 
                 await SendBridgePayloadsAsync(
-                    [CreateOpenDocumentPayload(current)],
+                    new List<object> { CreateOpenDocumentPayload(current) },
                     renderedDocumentId: current.Id);
             }
             while (_activeDocumentSyncRequested);
@@ -551,7 +551,7 @@ public sealed partial class MainWindow
 
     private async Task SendBridgeAsync(object payload)
     {
-        await SendBridgePayloadsAsync([payload]);
+        await SendBridgePayloadsAsync(new List<object> { payload });
     }
 
     private async Task<bool> SendOperationCommandAsync(
@@ -742,13 +742,7 @@ public sealed partial class MainWindow
                     throw new InvalidOperationException("无法连接文档渲染器。");
                 }
 
-                var finished = await Task.WhenAny(completion.Task, Task.Delay(20_000));
-                if (finished != completion.Task)
-                {
-                    throw new TimeoutException("生成 HTML 超时。");
-                }
-
-                payload = await completion.Task;
+                payload = await completion.Task.WaitAsync(TimeSpan.FromSeconds(20));
             }
             finally
             {
@@ -765,7 +759,7 @@ public sealed partial class MainWindow
                 SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
                 SuggestedFileName = Path.GetFileNameWithoutExtension(pending.DocumentName)
             };
-            picker.FileTypeChoices.Add("HTML", new List<string>([".html", ".htm"]));
+            picker.FileTypeChoices.Add("HTML", new[] { ".html", ".htm" });
             InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
             var file = await picker.PickSaveFileAsync();
             if (file is null)
@@ -813,7 +807,7 @@ public sealed partial class MainWindow
                 SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
                 SuggestedFileName = Path.GetFileNameWithoutExtension(documentName)
             };
-            picker.FileTypeChoices.Add("PDF", new List<string>([".pdf"]));
+            picker.FileTypeChoices.Add("PDF", new[] { ".pdf" });
             InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
             var file = await picker.PickSaveFileAsync();
             if (file is null)
@@ -893,13 +887,7 @@ public sealed partial class MainWindow
                 throw new InvalidOperationException("无法连接文档渲染器。");
             }
 
-            var finished = await Task.WhenAny(completion.Task, Task.Delay(20_000));
-            if (finished != completion.Task)
-            {
-                throw new TimeoutException("准备打印超时。");
-            }
-
-            var payload = await completion.Task;
+            var payload = await completion.Task.WaitAsync(TimeSpan.FromSeconds(20));
             if (!payload.Ok)
             {
                 throw new InvalidOperationException(payload.Error ?? "无法准备打印文档。");

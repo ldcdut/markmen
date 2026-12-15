@@ -142,7 +142,7 @@ public sealed partial class MainWindow
             };
             picker.FileTypeChoices.Add(
                 "Markdown",
-                new List<string>([".md", ".markdown", ".txt"]));
+                new[] { ".md", ".markdown", ".txt" });
             InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
             var file = await picker.PickSaveFileAsync();
             if (file is null)
