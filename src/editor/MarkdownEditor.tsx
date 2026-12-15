@@ -48,6 +48,7 @@ type Props = {
   onContextMenu: (event: React.MouseEvent) => void;
   onOpenLink: (url: string) => void;
   onPasteImage: (file: File) => Promise<string | null>;
+  resolveAssetUrl?: (absolutePath: string) => string;
 };
 
 type PromptState = {
@@ -78,7 +79,8 @@ const MarkdownEditorInner = forwardRef<MarkdownEditorHandle, Props>(function Mar
     onEditorReady,
     onContextMenu,
     onOpenLink,
-    onPasteImage
+    onPasteImage,
+    resolveAssetUrl
   },
   ref
 ) {
@@ -121,9 +123,10 @@ const MarkdownEditorInner = forwardRef<MarkdownEditorHandle, Props>(function Mar
     () =>
       createEditorExtensions({
         smartQuotes: preferences.smartQuotes,
-        getDocumentPath: () => tabPathRef.current
+        getDocumentPath: () => tabPathRef.current,
+        resolveAssetUrl
       }),
-    [preferences.smartQuotes]
+    [preferences.smartQuotes, resolveAssetUrl]
   );
 
   const editor = useEditor({

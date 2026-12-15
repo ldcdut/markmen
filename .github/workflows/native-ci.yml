@@ -1,0 +1,118 @@
+name: Native clients
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/native-ci.yml"
+      - "build/**"
+      - "native/**"
+      - "package-lock.json"
+      - "package.json"
+      - "src/**"
+      - "tests/**"
+      - "tsconfig.json"
+      - "vite.config.ts"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/native-ci.yml"
+      - "build/**"
+      - "native/**"
+      - "package-lock.json"
+      - "package.json"
+      - "src/**"
+      - "tests/**"
+      - "tsconfig.json"
+      - "vite.config.ts"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos-native:
+    name: macOS native
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Build shared document renderer
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build:native:renderer
+
+      - name: Test Swift core
+        working-directory: native/macos
+        run: swift test
+
+      - name: Build macOS app bundle
+        working-directory: native/macos
+        run: ./Scripts/build-app.sh
+
+      - name: Upload macOS app
+        uses: actions/upload-artifact@v4
+        with:
+          name: markmen-macos-native
+          path: native/macos/build/Markmen.app
+          if-no-files-found: error
+
+  windows-native:
+    name: Windows native
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build shared document renderer
+        shell: pwsh
+        run: |
+          npm ci
+          npm run build:native:renderer
+
+      - name: Test .NET core
+        shell: pwsh
+        run: dotnet test native/windows/tests/Markmen.Core.Tests/Markmen.Core.Tests.csproj --configuration Release
+
+      - name: Build WinUI app
+        shell: pwsh
+        run: dotnet build native/windows/src/Markmen.App/Markmen.App.csproj --configuration Release -p:Platform=x64
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: markmen-windows-native
+          path: native/windows/src/Markmen.App/bin/**
+          if-no-files-found: error

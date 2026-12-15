@@ -1,0 +1,48 @@
+# Markmen native clients
+
+The native clients keep the operating-system shell in the platform language
+while sharing the Markdown document surface:
+
+- `native/macos`: SwiftUI + AppKit shell with a `WKWebView` document view.
+- `native/windows`: C# + WinUI 3 shell with a WebView2 document view.
+- `native/shared/editor`: React/Tiptap document renderer and native bridge.
+
+The Electron application in the repository root remains the reference release
+until both native clients reach feature parity.
+
+## Build
+
+Build the shared renderer first:
+
+```bash
+npm run build:native:renderer
+```
+
+macOS:
+
+```bash
+cd native/macos
+swift test
+./Scripts/build-app.sh
+open build/Markmen.app
+```
+
+Windows:
+
+```bash
+cd native/windows
+dotnet test Markmen.sln
+dotnet build src/Markmen.App/Markmen.App.csproj -c Release
+```
+
+The Windows client targets .NET 10 and WinUI 3. It must be built and run on
+Windows because the XAML compiler and Windows App SDK host tools are
+Windows-only.
+
+## Shared boundary
+
+The native shell owns file access, windows, menus, settings, dialogs, file
+trees, and session persistence. The shared renderer owns Markdown parsing,
+editing, formatting, mathematical formulas, Mermaid diagrams, and document
+statistics. The bridge contract is documented in
+`native/shared/protocol/README.md`.

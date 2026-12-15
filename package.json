@@ -12,6 +12,8 @@
     "start": "electron .",
     "dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
     "build:web": "tsc --noEmit && vite build",
+    "typecheck:native:renderer": "tsc -p native/shared/editor/tsconfig.json --noEmit",
+    "build:native:renderer": "npm run typecheck:native:renderer && vite build --config native/shared/editor/vite.config.ts",
     "build": "npm run build:web && electron-builder --mac dir --config.electronDist=node_modules/electron/dist",
     "build:win": "npm run build:web && cross-env ELECTRON_MIRROR=https://mirrors.huaweicloud.com/electron/ electron-builder --win nsis --x64",
     "dist": "npm run build:web && electron-builder --mac dmg",

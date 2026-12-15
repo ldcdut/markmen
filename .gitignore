@@ -9,3 +9,11 @@ playwright-report/
 npm-debug.log*
 .env
 .env.*
+native/shared/editor/dist/
+native/macos/.build/
+native/macos/.swiftpm/
+native/macos/build/
+native/windows/**/bin/
+native/windows/**/obj/
+native/windows/.vs/
+*.user

@@ -16,6 +16,15 @@ Markmen 是一款本地优先、无需账户与订阅的 Markdown 阅读器。
 - Github、Gothic、Newsprint、Night、Pixyll、Whitey 六套阅读主题
 - 导出为 HTML、PDF 或 Markdown
 
+## 原生客户端
+
+Markmen 正在按平台提供原生客户端，同时保留 Electron 版本作为稳定发行版：
+
+- macOS：Swift + SwiftUI/AppKit，文档渲染区使用系统 `WKWebView`
+- Windows：C# + .NET 10 + WinUI 3，文档渲染区使用系统 `WebView2`
+
+两个原生客户端共享 Markdown 编辑与渲染层，文件访问、菜单、窗口、标签页、侧边栏、设置和系统集成均由各自平台语言实现。原生客户端目前处于 MVP 阶段，构建方法见 [原生客户端开发说明](docs/native-development.md)。
+
 ## 下载
 
 - macOS (Apple Silicon)：[Markmen-1.0.1-arm64.dmg](https://github.com/ldcdut/markmen/releases/download/v1.0.1/Markmen-1.0.1-arm64.dmg)
@@ -42,12 +51,33 @@ npm run build
 open release/mac-arm64/Markmen.app
 ```
 
+构建原生客户端：
+
+```bash
+npm run build:native:renderer
+
+cd native/macos
+swift test
+./Scripts/build-app.sh
+```
+
+Windows 客户端需要在 Windows 上使用 .NET 10 构建：
+
+```powershell
+cd native/windows
+.\build.ps1
+```
+
 ## 项目结构
 
 ```text
 markmen/
 ├── electron/          # Electron 主进程与预加载脚本
-├── src/               # React 界面、编辑器与 Markdown 渲染代码
+├── src/               # Electron 界面、编辑器与 Markdown 渲染代码
+├── native/
+│   ├── macos/         # Swift + SwiftUI/AppKit 原生客户端
+│   ├── windows/       # C# + WinUI 3 原生客户端
+│   └── shared/        # 共享文档 Renderer、桥接协议与测试用例
 ├── tests/
 │   ├── unit/          # Vitest 单元测试
 │   └── e2e/           # Playwright 端到端测试
@@ -65,6 +95,20 @@ npm run test:e2e
 ```
 
 Playwright 配置使用本机 Google Chrome，不额外下载 Chromium。
+
+原生客户端测试：
+
+```bash
+# macOS
+cd native/macos
+swift test
+
+# Windows
+cd ../windows
+dotnet test tests/Markmen.Core.Tests/Markmen.Core.Tests.csproj
+```
+
+`.github/workflows/native-ci.yml` 会分别在 macOS 与 Windows Runner 上验证原生客户端，不自动创建 Release。
 
 ## 文件与隐私
 

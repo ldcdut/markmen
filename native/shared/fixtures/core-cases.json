@@ -1,0 +1,71 @@
+{
+  "outline": [
+    {
+      "name": "ignores fenced code and preserves C#",
+      "markdown": "```md\n# ignored\n```\n# C#\n\n~~~\n## ignored too\n~~~\n## Intro ##\n####### not a heading\n",
+      "expected": [
+        { "line": 4, "headingIndex": 0, "level": 1, "text": "C#" },
+        { "line": 9, "headingIndex": 1, "level": 2, "text": "Intro" }
+      ]
+    },
+    {
+      "name": "strips inline markdown markers from heading text",
+      "markdown": "## **Bold** and `code` ##\n### [Link](https://example.com)\n",
+      "expected": [
+        { "line": 1, "headingIndex": 0, "level": 2, "text": "Bold and code" },
+        { "line": 2, "headingIndex": 1, "level": 3, "text": "Link(https://example.com)" }
+      ]
+    }
+  ],
+  "search": [
+    {
+      "name": "is case insensitive and reports every occurrence",
+      "source": "Alpha alpha\nalpha",
+      "query": "ALPHA",
+      "expected": [
+        { "line": 1, "column": 1, "length": 5, "offset": 0 },
+        { "line": 1, "column": 7, "length": 5, "offset": 6 },
+        { "line": 2, "column": 1, "length": 5, "offset": 12 }
+      ]
+    },
+    {
+      "name": "treats regex metacharacters literally",
+      "source": "a.b axb a*b",
+      "query": ".",
+      "expected": [
+        { "line": 1, "column": 2, "length": 1, "offset": 1 }
+      ]
+    }
+  ],
+  "wordCount": [
+    { "name": "counts Chinese characters and Latin words", "markdown": "你好 world, Markdown", "expected": 4 },
+    {
+      "name": "ignores code and uses link labels",
+      "markdown": "# Title\n\n`code` and [link](https://example.com)\n\n```ts\nconst value = 1;\n```\n",
+      "expected": 3
+    }
+  ],
+  "themes": [
+    { "theme": "Github", "followSystem": true, "systemDark": true, "expected": "Night" },
+    { "theme": "Github", "followSystem": true, "systemDark": false, "expected": "Github" },
+    { "theme": "Newsprint", "followSystem": true, "systemDark": false, "expected": "Newsprint" },
+    { "theme": "bad-value", "followSystem": false, "systemDark": true, "expected": "Github" }
+  ],
+  "assets": [
+    {
+      "documentPath": "/tmp/docs/doc.md",
+      "src": "./assets/my%20image.png",
+      "expected": "/tmp/docs/assets/my image.png"
+    },
+    {
+      "documentPath": "C:\\Users\\demo\\doc.md",
+      "src": "./assets/a.png",
+      "expected": "C:\\Users\\demo\\assets\\a.png"
+    },
+    {
+      "documentPath": "/tmp/docs/doc.md",
+      "src": "https://example.com/a.png",
+      "expected": null
+    }
+  ]
+}

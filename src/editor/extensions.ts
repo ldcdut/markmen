@@ -200,18 +200,23 @@ export const MathBlock = Node.create({
 
 type AppImageOptions = ImageOptions & {
   getDocumentPath: () => string | null;
+  resolveAssetUrl: (absolutePath: string) => string;
 };
 
-function resolveImageSource(src: string, documentPath: string | null): string {
+function resolveImageSource(
+  src: string,
+  documentPath: string | null,
+  resolveAssetUrl: (absolutePath: string) => string
+): string {
   if (!src) return src;
   if (/^(?:https?:|data:|blob:|markmen-asset:)/i.test(src)) return src;
   if (/^file:\/\//i.test(src)) {
     const filePath = fileUrlToPath(src);
-    return filePath ? toAssetUrl(filePath) : src;
+    return filePath ? resolveAssetUrl(filePath) : src;
   }
-  if (isAbsolutePath(src)) return toAssetUrl(src);
+  if (isAbsolutePath(src)) return resolveAssetUrl(src);
   const assetPath = resolveAssetPath(documentPath, src);
-  return assetPath ? toAssetUrl(assetPath) : src;
+  return assetPath ? resolveAssetUrl(assetPath) : src;
 }
 
 const AppImage = Image.extend<AppImageOptions>({
@@ -223,12 +228,17 @@ const AppImage = Image.extend<AppImageOptions>({
       HTMLAttributes: {},
       resize: false,
       ...(parent ?? {}),
-      getDocumentPath: () => null
+      getDocumentPath: () => null,
+      resolveAssetUrl: toAssetUrl
     };
   },
   renderHTML({ node, HTMLAttributes }) {
     const src = String(node.attrs.src ?? "");
-    const displaySrc = resolveImageSource(src, this.options.getDocumentPath());
+    const displaySrc = resolveImageSource(
+      src,
+      this.options.getDocumentPath(),
+      this.options.resolveAssetUrl
+    );
     return [
       "img",
       mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
@@ -279,10 +289,12 @@ const QuoteTypography = Typography.configure({
 export type EditorExtensionOptions = {
   smartQuotes?: boolean;
   getDocumentPath?: () => string | null;
+  resolveAssetUrl?: (absolutePath: string) => string;
 };
 
 export function createEditorExtensions(options: EditorExtensionOptions = {}) {
   const getDocumentPath = options.getDocumentPath ?? (() => null);
+  const resolveAssetUrl = options.resolveAssetUrl ?? toAssetUrl;
   return [
     StarterKit.configure({
       codeBlock: false,
@@ -307,7 +319,8 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
       inline: false,
       allowBase64: true,
       HTMLAttributes: { class: "document-image" },
-      getDocumentPath
+      getDocumentPath,
+      resolveAssetUrl
     }),
     Table.configure({
       resizable: true,

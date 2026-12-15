@@ -1,0 +1,67 @@
+.native-document {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.native-document > .editor-shell {
+  width: 100%;
+  height: 100%;
+}
+
+.native-document-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--muted);
+}
+
+@media print {
+  html,
+  body,
+  #root,
+  .native-document {
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: var(--bg) !important;
+  }
+
+  .native-document,
+  .native-document > .editor-shell,
+  .editor-shell > .editor-scroll {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .markdown-prose {
+    max-width: none !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  .native-document.print-document .source-mode-overlay {
+    display: none !important;
+  }
+
+  .native-document.print-document
+    .editor-shell:has(.source-mode-overlay)
+    .markdown-prose {
+    visibility: visible !important;
+  }
+
+  .block-handle,
+  .code-language,
+  .code-language-menu,
+  .block-drop-indicator,
+  .native-document-empty {
+    display: none !important;
+  }
+}

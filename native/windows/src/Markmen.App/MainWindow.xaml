@@ -1,0 +1,320 @@
+<Window
+    x:Class="Markmen.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid
+        x:Name="RootGrid"
+        AllowDrop="True"
+        Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+        ActualThemeChanged="OnRootActualThemeChanged"
+        DragOver="OnRootDragOver"
+        Drop="OnRootDrop"
+        Loaded="OnRootLoaded">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="26" />
+        </Grid.RowDefinitions>
+
+        <MenuBar Grid.Row="0">
+            <MenuBarItem Title="文件">
+                <MenuFlyoutItem Text="新建" Click="OnNewClick" />
+                <MenuFlyoutItem Text="打开文件…" Click="OnOpenFileClick" />
+                <MenuFlyoutItem Text="打开文件夹…" Click="OnOpenFolderClick" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="保存" Click="OnSaveClick" />
+                <MenuFlyoutItem Text="另存为…" Click="OnSaveAsClick" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="导出 HTML…" Click="OnExportHtmlClick" />
+                <MenuFlyoutItem Text="导出 PDF…" Click="OnExportPdfClick" />
+                <MenuFlyoutItem Text="打印…" Click="OnPrintClick" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="退出" Click="OnExitClick" />
+            </MenuBarItem>
+            <MenuBarItem Title="编辑">
+                <MenuFlyoutItem Text="撤销" Click="OnUndoClick" />
+                <MenuFlyoutItem Text="重做" Click="OnRedoClick" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="剪切" Click="OnCutClick" />
+                <MenuFlyoutItem Text="复制" Click="OnCopyClick" />
+                <MenuFlyoutItem Text="粘贴" Click="OnPasteClick" />
+                <MenuFlyoutItem Text="全选" Click="OnSelectAllClick" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="加粗" Tag="bold" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="斜体" Tag="italic" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="下划线" Tag="underline" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="删除线" Tag="strike" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="行内代码" Tag="code" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="超链接" Tag="link" Click="OnFormatClick" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="一级标题" Tag="heading1" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="二级标题" Tag="heading2" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="三级标题" Tag="heading3" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="正文" Tag="paragraph" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="引用" Tag="blockquote" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="代码块" Tag="codeBlock" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="无序列表" Tag="bulletList" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="有序列表" Tag="orderedList" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="任务列表" Tag="taskList" Click="OnFormatClick" />
+                <MenuFlyoutItem Text="公式块" Click="OnMathBlockClick" />
+                <MenuFlyoutItem Text="清除格式" Tag="clearFormat" Click="OnFormatClick" />
+            </MenuBarItem>
+            <MenuBarItem Title="查看">
+                <MenuFlyoutItem Text="切换侧边栏" Click="OnToggleSidebarClick" />
+                <MenuFlyoutItem Text="大纲" Click="OnShowOutlineClick" />
+                <MenuFlyoutItem Text="文件" Click="OnShowFilesClick" />
+                <MenuFlyoutItem Text="刷新文件树" Click="OnRefreshFolderClick" />
+                <MenuFlyoutItem Text="搜索" Click="OnShowSearchClick" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="源代码模式" Click="OnToggleSourceModeClick" />
+                <MenuFlyoutItem Text="查找" Click="OnFindClick" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutSubItem Text="阅读主题">
+                    <MenuFlyoutItem Text="Github" Tag="Github" Click="OnThemeMenuClick" />
+                    <MenuFlyoutItem Text="Gothic" Tag="Gothic" Click="OnThemeMenuClick" />
+                    <MenuFlyoutItem Text="Newsprint" Tag="Newsprint" Click="OnThemeMenuClick" />
+                    <MenuFlyoutItem Text="Night" Tag="Night" Click="OnThemeMenuClick" />
+                    <MenuFlyoutItem Text="Pixyll" Tag="Pixyll" Click="OnThemeMenuClick" />
+                    <MenuFlyoutItem Text="Whitey" Tag="Whitey" Click="OnThemeMenuClick" />
+                </MenuFlyoutSubItem>
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="偏好设置…" Click="OnSettingsClick" />
+            </MenuBarItem>
+            <MenuBarItem Title="窗口">
+                <MenuFlyoutItem Text="最小化" Click="OnMinimizeClick" />
+                <MenuFlyoutItem Text="最大化 / 还原" Click="OnToggleMaximizeClick" />
+            </MenuBarItem>
+            <MenuBarItem Title="帮助">
+                <MenuFlyoutItem Text="关于 Markmen" Click="OnAboutClick" />
+            </MenuBarItem>
+        </MenuBar>
+
+        <CommandBar
+            Grid.Row="1"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            IsOpen="False"
+            DefaultLabelPosition="Right">
+            <AppBarButton Icon="Add" Label="新建" Click="OnNewClick" />
+            <AppBarButton Icon="OpenFile" Label="打开" Click="OnOpenFileClick" />
+            <AppBarButton Icon="Save" Label="保存" Click="OnSaveClick" />
+            <AppBarSeparator />
+            <AppBarButton Icon="View" Label="侧边栏" Click="OnToggleSidebarClick" />
+            <AppBarButton Icon="Edit" Label="源代码" Click="OnToggleSourceModeClick" />
+            <AppBarButton Icon="Find" Label="查找" Click="OnFindClick" />
+            <AppBarButton Icon="Setting" Label="设置" Click="OnSettingsClick" />
+        </CommandBar>
+
+        <Border
+            Grid.Row="2"
+            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,1"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Hidden"
+                HorizontalScrollMode="Enabled"
+                VerticalScrollMode="Disabled"
+                VerticalScrollBarVisibility="Disabled">
+                <StackPanel
+                    x:Name="TabStrip"
+                    Padding="8,5"
+                    Orientation="Horizontal"
+                    Spacing="4" />
+            </ScrollViewer>
+        </Border>
+
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border
+                x:Name="SidebarBorder"
+                Grid.Column="0"
+                Width="270"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,0,1,0"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Padding="10,8" Spacing="8">
+                        <TextBlock
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="导航" />
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button
+                                x:Name="OutlineModeButton"
+                                Padding="8,4"
+                                Click="OnShowOutlineClick"
+                                Content="大纲" />
+                            <Button
+                                x:Name="FilesModeButton"
+                                Padding="8,4"
+                                Click="OnShowFilesClick"
+                                Content="文件" />
+                            <Button
+                                x:Name="SearchModeButton"
+                                Padding="8,4"
+                                Click="OnShowSearchClick"
+                                Content="搜索" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1">
+                        <ListView
+                            x:Name="OutlineList"
+                            DisplayMemberPath="Text"
+                            IsItemClickEnabled="False"
+                            SelectionChanged="OnOutlineSelectionChanged"
+                            SelectionMode="Single" />
+
+                        <ListView
+                            x:Name="FileList"
+                            DisplayMemberPath="DisplayName"
+                            SelectionChanged="OnFileSelectionChanged"
+                            SelectionMode="Single"
+                            Visibility="Collapsed" />
+
+                        <Grid
+                            x:Name="SearchPanel"
+                            Padding="10"
+                            RowSpacing="8"
+                            Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBox
+                                x:Name="SearchQueryBox"
+                                Grid.Row="0"
+                                PlaceholderText="查找"
+                                TextChanged="OnSearchQueryChanged" />
+                            <TextBox
+                                x:Name="ReplaceQueryBox"
+                                Grid.Row="1"
+                                PlaceholderText="替换为" />
+                            <StackPanel
+                                Grid.Row="2"
+                                Orientation="Horizontal"
+                                Spacing="4">
+                                <Button Padding="8,4" Click="OnSearchNextClicked" Content="下一个" />
+                                <Button Padding="8,4" Click="OnReplaceClicked" Content="替换" />
+                                <Button Padding="8,4" Click="OnReplaceAllClicked" Content="全部" />
+                            </StackPanel>
+                            <ListView
+                                x:Name="SearchList"
+                                Grid.Row="3"
+                                SelectionChanged="OnSearchSelectionChanged"
+                                SelectionMode="Single">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Padding="0,4" Spacing="2">
+                                            <TextBlock
+                                                FontSize="12"
+                                                FontWeight="SemiBold"
+                                                Text="{Binding LineLabel}" />
+                                            <TextBlock
+                                                MaxLines="2"
+                                                Text="{Binding Preview}"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="1">
+                <WebView2
+                    x:Name="DocumentWebView"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch" />
+
+                <InfoBar
+                    x:Name="AppInfoBar"
+                    Margin="16,12"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Top"
+                    IsClosable="True"
+                    IsOpen="False"
+                    Severity="Informational" />
+
+                <Grid
+                    x:Name="LoadingOverlay"
+                    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+                    <StackPanel
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="12">
+                        <ProgressRing
+                            Width="32"
+                            Height="32"
+                            HorizontalAlignment="Center"
+                            IsActive="True" />
+                        <TextBlock Text="正在加载 Markmen…" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <Border
+            Grid.Row="4"
+            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <Grid Padding="10,0" ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    x:Name="SaveStateText"
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    FontSize="11"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="已保存" />
+                <TextBlock
+                    x:Name="CursorStatusText"
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    FontSize="11"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="行 1，列 1" />
+                <TextBlock
+                    x:Name="WordCountStatusText"
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    FontSize="11"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="0 字" />
+                <TextBlock
+                    x:Name="ReadingTimeStatusText"
+                    Grid.Column="3"
+                    VerticalAlignment="Center"
+                    FontSize="11"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="预计阅读 1 分钟" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

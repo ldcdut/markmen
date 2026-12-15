@@ -1,0 +1,124 @@
+# 原生客户端开发
+
+Markmen 保留 Electron 版本作为功能对照和稳定发行版，同时分别提供 macOS
+与 Windows 原生客户端。两个客户端使用各平台的原生语言实现窗口、菜单、
+文件访问、设置和系统集成，文档编辑与渲染由同一套共享 Renderer 完成。
+
+## 架构边界
+
+```text
+native/
+├── macos/                 # Swift + SwiftUI/AppKit + WKWebView
+├── windows/               # C# + WinUI 3 + WebView2
+└── shared/
+    ├── editor/            # 共享 React/Tiptap 文档 Renderer
+    └── protocol/          # 宿主与 Renderer 的 JSON 桥接协议
+```
+
+- **原生宿主**：负责窗口、标签页、菜单、快捷键、文件/文件夹选择、文件树、
+  搜索、设置存储、会话恢复、导出、打印和剪贴板等系统能力。
+- **共享 Renderer**：负责 Markdown 编辑与排版、代码高亮、表格、任务列表、
+  KaTeX 公式、Mermaid 图表、本地图片和编辑命令。
+- **系统 WebView**：macOS 使用 `WKWebView`，Windows 使用 `WebView2`。
+  它们直接使用操作系统提供的 Web 引擎，不再随应用分发 Chromium。
+
+桥接消息定义见
+[`native/shared/protocol/README.md`](../native/shared/protocol/README.md)。
+
+## 前置环境
+
+- Node.js 24、npm 11 或更新版本。
+- macOS：Xcode（Swift 6）与 macOS 14 或更新系统。
+- Windows：Windows 10 1809/Windows 11、.NET 10 SDK 和 WebView2 Runtime
+  （Windows 11 通常已内置）。
+
+## 构建共享 Renderer
+
+macOS 和 Windows 客户端都从 `native/shared/editor/dist/` 加载同一份构建产物。
+修改 `native/shared/editor/` 或根目录中被复用的 `src/` 模块后，必须重新构建：
+
+```bash
+npm ci
+npm run build:native:renderer
+```
+
+原生应用的打包脚本会将该目录复制进应用资源。开发时不要让 Renderer 直接
+引用工作区之外的绝对文件路径。
+
+## macOS
+
+```bash
+npm run typecheck
+npm test
+npm run build:native:renderer
+cd native/macos
+swift test
+./Scripts/build-app.sh
+open build/Markmen.app
+```
+
+根目录的 `npm run typecheck` 与 `npm test` 验证共享 Renderer 和现有前端逻辑；
+`swift test` 验证 `MarkmenCore` 的解析、搜索、路径和设置逻辑；
+`Scripts/build-app.sh` 会生成应用图标、组装 `Markmen.app`、复制共享
+Renderer 并执行 ad-hoc 签名。当前不包含 Developer ID 签名与公证，下载后的
+应用可能被 Gatekeeper 拦截；本地构建的应用可通过 `open` 或 Finder
+双击运行。
+
+## Windows
+
+```powershell
+cd native/windows
+dotnet restore Markmen.sln
+dotnet test tests/Markmen.Core.Tests/Markmen.Core.Tests.csproj -c Release
+dotnet build src/Markmen.App/Markmen.App.csproj -c Release -p:Platform=x64
+```
+
+生成的可执行文件位于
+`native/windows/src/Markmen.App/bin/x64/Release/` 对应目标框架目录下。
+
+WinUI 3 的 XAML 编译器、Windows App SDK 构建任务和最终打包工具依赖 Windows
+API，因此 Windows 原生应用不能在 macOS 或 Linux 上得到受支持的可验证构建；
+共享 Renderer 可以在任意平台构建。仓库中的 `Native clients` GitHub Actions
+工作流会分别在 macOS 和 Windows Runner 上验证两端构建。
+
+## 共享 Renderer 更新流程
+
+1. 在 `native/shared/editor/` 中调整桥接层，或在根目录 `src/` 中调整被复用的
+   Markdown/Tiptap 逻辑。
+2. 运行 `npm run typecheck`、`npm test` 与
+   `npm run build:native:renderer`，确认 Electron 端没有被破坏。
+3. 运行 `npm run build:web` 和 `npm run test:e2e`，确认现有 Electron 版本回归通过。
+4. 重新构建并手动验证 macOS 原生应用；提交到 `main` 后由 Windows CI 验证
+   WinUI 应用。
+
+协议发生不兼容变化时，需要同时更新 Swift、C# 宿主、Renderer 类型和
+`native/shared/protocol/README.md`，并提高 `protocolVersion`。
+
+## MVP 范围与限制
+
+原生客户端 MVP 覆盖本地 Markdown 阅读与编辑、文件/文件夹打开、多标签、
+大纲、搜索、主题、公式、Mermaid、本地图片、设置持久化、HTML 导出与打印。
+以下内容不在当前 MVP 内：
+
+- 云端同步、账户体系、协作或遥测。
+- 自动更新和正式代码签名/公证。
+- Linux 原生客户端。
+- 与 Electron 版本 100% 一致的插件或扩展能力。
+
+在两端完成功能对齐前，Electron `v1.x` 仍是默认发布版本；原生客户端构建不会
+自动发布 Release 或部署到任何外部服务。
+
+## 持续集成
+
+`.github/workflows/native-ci.yml` 会在针对 `main` 的推送、Pull Request 和
+手动触发时，对原生相关路径执行双平台构建：
+
+- macOS Runner 构建共享 Renderer、运行 `swift test`，并生成
+  `build/Markmen.app` 作为 Actions artifact；构建前执行根目录的
+  `npm run typecheck` 与 `npm test`。
+- Windows Runner 构建共享 Renderer，直接运行 `Markmen.Core.Tests.csproj`
+  的测试，再以 `x64` 单独构建 WinUI 3 应用，将 App 的 `bin/` 内容作为
+  Actions artifact。
+
+工作流只有 `contents: read` 权限，不创建 Release、不上传 NuGet/npm 包，也不会
+触发生产环境部署。
