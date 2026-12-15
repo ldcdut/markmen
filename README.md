@@ -2,6 +2,12 @@
 
 Markmen 是一款本地优先、无需账户与订阅的 Markdown 阅读器。
 
+## 截图
+
+![Markmen 主界面](docs/screenshots/overview.png)
+
+![公式、Mermaid 图表与任务列表渲染](docs/screenshots/reading.png)
+
 ## 功能
 
 - 打开、阅读本地 Markdown 文档
@@ -9,6 +15,12 @@ Markmen 是一款本地优先、无需账户与订阅的 Markdown 阅读器。
 - 代码块高亮、表格、任务列表、数学公式与 Mermaid 图表渲染
 - Github、Gothic、Newsprint、Night、Pixyll、Whitey 六套阅读主题
 - 导出为 HTML、PDF 或 Markdown
+
+## 下载
+
+- macOS (Apple Silicon)：[Markmen-1.0.0-arm64.dmg](https://github.com/ldcdut/markmen/releases/download/v1.0.0/Markmen-1.0.0-arm64.dmg)
+- Windows (x64)：[Markmen-Setup-1.0.0.exe](https://github.com/ldcdut/markmen/releases/download/v1.0.0/Markmen-Setup-1.0.0.exe)
+- 查看全部版本：[Releases](https://github.com/ldcdut/markmen/releases)
 
 ## 开发
 
@@ -61,3 +73,7 @@ Playwright 配置使用本机 Google Chrome，不额外下载 Chromium。
 | 斜体 | `⌘ I` |
 | 超链接 | `⌘ K` |
 | 插入图片 | `⇧ ⌘ I` |
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=ldcdut/markmen&type=Date)](https://star-history.com/#ldcdut/markmen&Date)
