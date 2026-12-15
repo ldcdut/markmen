@@ -27,6 +27,14 @@ Markmen 正在按平台提供原生客户端，同时保留 Electron 版本作�
 
 ## 下载
 
+### 原生预览版
+
+- macOS (Apple Silicon)：[Markmen-1.0.1-native-macos-arm64.dmg](https://github.com/ldcdut/markmen/releases/download/v1.0.1-native.1/Markmen-1.0.1-native-macos-arm64.dmg)，约 3.9 MB
+- Windows (x64)：[Markmen-1.0.1-native-win-x64.zip](https://github.com/ldcdut/markmen/releases/download/v1.0.1-native.1/Markmen-1.0.1-native-win-x64.zip)，约 96 MB，解压后运行 `Markmen.exe`
+- 校验文件：[SHA256SUMS.txt](https://github.com/ldcdut/markmen/releases/download/v1.0.1-native.1/SHA256SUMS.txt)
+
+### Electron 稳定版
+
 - macOS (Apple Silicon)：[Markmen-1.0.1-arm64.dmg](https://github.com/ldcdut/markmen/releases/download/v1.0.1/Markmen-1.0.1-arm64.dmg)
 - Windows (x64)：[Markmen-Setup-1.0.1.exe](https://github.com/ldcdut/markmen/releases/download/v1.0.1/Markmen-Setup-1.0.1.exe)
 - 查看全部版本：[Releases](https://github.com/ldcdut/markmen/releases)
