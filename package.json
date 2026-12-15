@@ -1,0 +1,164 @@
+{
+  "name": "markmen",
+  "version": "1.0.0",
+  "description": "A local-first Markdown reader.",
+  "main": "electron/main.cjs",
+  "productName": "Markmen",
+  "author": "ldcdut",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
+    "build:web": "tsc --noEmit && vite build",
+    "build": "npm run build:web && electron-builder --mac dir --config.electronDist=node_modules/electron/dist",
+    "build:win": "npm run build:web && cross-env ELECTRON_MIRROR=https://mirrors.huaweicloud.com/electron/ electron-builder --win nsis --x64",
+    "dist": "npm run build:web && electron-builder --mac dmg",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.32.0",
+    "@tiptap/extension-character-count": "^3.32.0",
+    "@tiptap/extension-code-block-lowlight": "^3.32.0",
+    "@tiptap/extension-focus": "^3.32.0",
+    "@tiptap/extension-highlight": "^3.32.0",
+    "@tiptap/extension-image": "^3.32.0",
+    "@tiptap/extension-link": "^3.32.0",
+    "@tiptap/extension-placeholder": "^3.32.0",
+    "@tiptap/extension-subscript": "^3.32.0",
+    "@tiptap/extension-superscript": "^3.32.0",
+    "@tiptap/extension-table": "^3.32.0",
+    "@tiptap/extension-task-item": "^3.32.0",
+    "@tiptap/extension-task-list": "^3.32.0",
+    "@tiptap/extension-text-align": "^3.32.0",
+    "@tiptap/extension-typography": "^3.32.0",
+    "@tiptap/extension-underline": "^3.32.0",
+    "@tiptap/markdown": "^3.32.0",
+    "@tiptap/pm": "^3.32.0",
+    "@tiptap/react": "^3.32.0",
+    "@tiptap/starter-kit": "^3.32.0",
+    "dompurify": "^3.4.17",
+    "highlight.js": "^11.12.0",
+    "katex": "^0.16.22",
+    "lowlight": "^3.3.0",
+    "lucide-react": "^0.468.0",
+    "marked": "^18.1.1",
+    "mermaid": "^12.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "turndown": "^7.2.4",
+    "turndown-plugin-gfm": "^1.0.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@types/dompurify": "^3.0.5",
+    "@types/katex": "^0.16.7",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/turndown": "^5.0.5",
+    "@vitejs/plugin-react": "^5.1.0",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.1.0",
+    "electron": "^44.9.0",
+    "electron-builder": "^26.15.3",
+    "png-to-ico": "^3.0.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.4",
+    "vitest": "^4.0.18",
+    "wait-on": "^9.0.1"
+  },
+  "build": {
+    "appId": "io.markmen.reader",
+    "productName": "Markmen",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dir"
+      ],
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeExtensions": [
+              "md",
+              "markdown",
+              "mmd",
+              "mdown",
+              "mkd",
+              "mdwn",
+              "mdtxt",
+              "mdtext",
+              "rmarkdown",
+              "rmd",
+              "apib",
+              "qmd",
+              "mdx"
+            ],
+            "CFBundleTypeName": "Markdown",
+            "CFBundleTypeRole": "Editor",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": [
+              "net.daringfireball.markdown"
+            ]
+          }
+        ]
+      }
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "fileAssociations": [
+        {
+          "ext": [
+            "md",
+            "markdown",
+            "mmd",
+            "mdown",
+            "mkd",
+            "mdwn",
+            "mdtxt",
+            "mdtext",
+            "rmarkdown",
+            "rmd",
+            "apib",
+            "qmd",
+            "mdx"
+          ],
+          "name": "Markdown",
+          "description": "Markdown document",
+          "role": "Editor"
+        }
+      ],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Markmen",
+      "artifactName": "Markmen-Setup-${version}.${ext}"
+    }
+  }
+}

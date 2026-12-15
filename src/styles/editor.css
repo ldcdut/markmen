@@ -1,0 +1,654 @@
+.markdown-prose {
+  width: 100%;
+  max-width: var(--content-width);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 45px 40px 130px;
+  color: var(--text);
+  caret-color: AccentColor, var(--accent);
+  outline: none;
+  font-family: "Open Sans", "SF Pro Text", "Helvetica Neue", "PingFang SC", sans-serif;
+  font-size: var(--editor-font-size);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  user-select: text;
+}
+
+.editor-scroll:has(.markdown-prose:focus) {
+  caret-color: var(--accent);
+}
+
+.markdown-prose > * {
+  position: relative;
+}
+
+.markdown-prose h1,
+.markdown-prose h2,
+.markdown-prose h3,
+.markdown-prose h4,
+.markdown-prose h5,
+.markdown-prose h6 {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: text;
+}
+
+.markdown-prose h1 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #eee;
+  font-size: 2.25em;
+  line-height: 1.2;
+}
+
+.markdown-prose h2 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #eee;
+  font-size: 1.75em;
+  line-height: 1.225;
+}
+
+.markdown-prose h3 {
+  font-size: 1.5em;
+  line-height: 1.43;
+}
+
+.markdown-prose h4 {
+  font-size: 1.25em;
+}
+
+.markdown-prose h5 {
+  font-size: 1em;
+}
+
+.markdown-prose h6 {
+  color: #777;
+  font-size: 1em;
+}
+
+.markdown-prose > h1:first-child,
+.markdown-prose > h2:first-child,
+.markdown-prose > h3:first-child {
+  margin-top: 0;
+}
+
+.markdown-prose p {
+  min-height: 1.6em;
+  margin: 0.8em 0;
+  line-height: inherit;
+}
+
+.markdown-prose p:empty::before {
+  content: "";
+  display: inline-block;
+}
+
+.markdown-prose a {
+  color: #4183c4;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.markdown-prose a:hover {
+  text-decoration: underline;
+}
+
+.markdown-prose strong {
+  font-weight: 700;
+}
+
+.markdown-prose em {
+  font-style: italic;
+}
+
+.markdown-prose u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown-prose s {
+  text-decoration: line-through;
+}
+
+.markdown-prose code {
+  padding: 1px 4px;
+  color: var(--text);
+  border: 1px solid #e7eaed;
+  border-radius: 3px;
+  background: #f3f4f4;
+  font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.markdown-prose pre {
+  position: relative;
+  margin: 15px 0;
+  overflow: auto;
+  padding: 30px 12px 10px;
+  color: var(--text);
+  border: 1px solid #e7eaed;
+  border-radius: 3px;
+  background: #f8f8f8;
+  font-size: 0.9em;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.markdown-prose pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.95em;
+}
+
+.markdown-prose pre[data-language]::before {
+  position: absolute;
+  top: 7px;
+  left: 11px;
+  color: #a4a4a4;
+  content: attr(data-language);
+  font: 10px/1.4 "SF Pro Text", "PingFang SC", sans-serif;
+  text-transform: lowercase;
+}
+
+.code-language {
+  position: absolute;
+  z-index: 5;
+  transform: translateY(0);
+}
+
+.code-language-trigger {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 23px;
+  padding: 0 6px;
+  color: var(--muted);
+  border-radius: 3px;
+  background: transparent;
+  font-size: 10px;
+}
+
+.code-language-trigger:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.code-language-menu {
+  position: absolute;
+  top: 24px;
+  right: 0;
+  width: 134px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.code-language-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 24px;
+  padding: 0 7px;
+  color: var(--text);
+  border-radius: 3px;
+  background: transparent;
+  font-size: 10.5px;
+  text-align: left;
+}
+
+.code-language-menu button:hover,
+.code-language-menu button.active {
+  background: var(--hover);
+}
+
+.markdown-prose blockquote {
+  margin: 1rem 0;
+  padding: 0 15px;
+  color: #777;
+  border-left: 4px solid #dfe2e5;
+}
+
+.markdown-prose blockquote > :first-child {
+  margin-top: 0;
+}
+
+.markdown-prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-prose ul,
+.markdown-prose ol {
+  margin: 0.8em 0;
+  padding-left: 30px;
+}
+
+.markdown-prose ul {
+  list-style-type: disc;
+}
+
+.markdown-prose ol {
+  list-style-type: decimal;
+}
+
+.markdown-prose li {
+  margin: 0.25em 0;
+}
+
+.markdown-prose li > p {
+  margin: 0;
+}
+
+.markdown-prose li > ul,
+.markdown-prose li > ol {
+  margin: 0;
+}
+
+.markdown-prose ul[data-type="taskList"] {
+  padding-left: 0;
+  list-style: none;
+}
+
+.markdown-prose ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.markdown-prose ul[data-type="taskList"] li > label {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding-top: 0.39em;
+}
+
+.markdown-prose ul[data-type="taskList"] li > label input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.markdown-prose ul[data-type="taskList"] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.markdown-prose ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.markdown-prose table {
+  width: 100%;
+  margin: 1em 0;
+  overflow: auto;
+  border-spacing: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.94em;
+}
+
+.markdown-prose table td,
+.markdown-prose table th {
+  position: relative;
+  min-width: 32px;
+  padding: 6px 13px;
+  border: 1px solid #dfe2e5;
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown-prose table th {
+  font-weight: 700;
+  border-bottom: 0;
+}
+
+.markdown-prose table tr:nth-child(2n),
+.markdown-prose table thead {
+  background: #f8f8f8;
+}
+
+.markdown-prose table p {
+  margin: 0;
+}
+
+.markdown-prose .selectedCell::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background: rgba(50, 121, 215, 0.12);
+}
+
+.markdown-prose .column-resize-handle {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  right: -2px;
+  bottom: -2px;
+  width: 4px;
+  pointer-events: none;
+  background-color: #adf;
+}
+
+.markdown-prose .tableWrapper {
+  overflow-x: auto;
+}
+
+.markdown-prose hr {
+  height: 2px;
+  margin: 16px 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #e7e7e7;
+}
+
+.markdown-prose hr.ProseMirror-selectednode {
+  background: var(--accent);
+}
+
+.markdown-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.1em auto;
+  border-radius: 2px;
+}
+
+.markdown-prose img.ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.markdown-prose mark {
+  padding: 0 2px;
+  background: #fff3a3;
+}
+
+.markdown-prose .math-inline,
+.markdown-prose .math-block-content {
+  cursor: pointer;
+}
+
+.markdown-prose [data-type="inline-math"] {
+  display: inline-block;
+  margin: 0 0.08em;
+  padding: 0 0.08em;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.markdown-prose [data-type="inline-math"]:hover,
+.markdown-prose [data-type="block-math"]:hover {
+  background: color-mix(in srgb, var(--accent-bg) 52%, transparent);
+}
+
+.markdown-prose [data-type="block-math"] {
+  display: block;
+  min-height: 36px;
+  margin: 12px 0;
+  padding: 12px 8px;
+  overflow-x: auto;
+  border-radius: 3px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.markdown-prose .math-block-content {
+  display: block;
+  min-height: 28px;
+  margin: 14px 0;
+  padding: 10px;
+  border-radius: 3px;
+  text-align: center;
+}
+
+.markdown-prose .mermaid-rendered {
+  margin: 15px 0;
+  padding: 10px;
+  overflow: auto;
+  text-align: center;
+  border: 1px solid #e7eaed;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.markdown-prose .mermaid-rendered svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-prose .has-focus::after {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 0;
+  color: color-mix(in srgb, var(--faint) 70%, transparent);
+  content: "";
+  font: 9px/1.2 "SF Mono", Menlo, monospace;
+  white-space: nowrap;
+}
+
+.markdown-prose h3.has-focus::after {
+  content: "h3";
+}
+
+.markdown-prose h4.has-focus::after {
+  content: "h4";
+}
+
+.markdown-prose h5.has-focus::after {
+  content: "h5";
+}
+
+.markdown-prose h6.has-focus::after {
+  content: "h6";
+}
+
+.markdown-prose ::selection {
+  color: inherit;
+  background: #b5d6fc;
+}
+
+.block-handle {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  height: 25px;
+  opacity: 0.68;
+  transition: opacity 100ms ease;
+}
+
+.block-handle:hover {
+  opacity: 1;
+}
+
+.block-handle-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 24px;
+  padding: 0;
+  color: var(--faint);
+  border-radius: 3px;
+  background: transparent;
+  cursor: grab;
+}
+
+.block-handle-button:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.block-handle-button:first-child {
+  cursor: pointer;
+}
+
+.focus-mode .markdown-prose > *:not(.has-focus),
+.focus-mode .markdown-prose > ul > li:not(:has(.has-focus)) {
+  opacity: 0.38;
+  transition: opacity 160ms ease;
+}
+
+.focus-mode .markdown-prose > *.has-focus {
+  opacity: 1;
+}
+
+.typewriter-mode .markdown-prose {
+  padding-bottom: 48vh;
+}
+
+.read-only .markdown-prose {
+  caret-color: transparent;
+}
+
+.ProseMirror-gapcursor::after {
+  border-top: 1px solid var(--text);
+}
+
+.ProseMirror-focused {
+  outline: none;
+}
+
+.editor-shell:has(.source-mode-overlay) .markdown-prose {
+  visibility: hidden;
+}
+
+.markdown-prose .code-block-node {
+  position: relative;
+  margin: 15px 0;
+}
+
+.markdown-prose .code-block-node .code-block-pre {
+  margin: 0;
+}
+
+.code-block-node.is-selected > .code-block-pre {
+  outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: -1px;
+}
+
+.mermaid-preview {
+  margin-bottom: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.mermaid-preview .mermaid-diagram {
+  display: flex;
+  justify-content: center;
+}
+
+.mermaid-preview svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.mermaid-preview-placeholder {
+  padding: 8px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.markdown-prose .math-inline-node {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 2px;
+  vertical-align: middle;
+  border-radius: 3px;
+}
+
+.markdown-prose .math-inline-render {
+  display: inline-block;
+  outline: none;
+}
+
+.math-inline-node.is-selected,
+.math-block-node.is-selected {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.math-empty {
+  padding: 4px 8px;
+  color: var(--muted);
+  font-style: italic;
+  font-size: 0.9em;
+}
+
+.katex-error {
+  color: var(--danger) !important;
+}
+
+.markdown-prose .math-block-node {
+  margin: 15px 0;
+  padding: 12px 16px;
+  overflow-x: auto;
+  border-radius: 4px;
+}
+
+.math-block-node:hover {
+  background: var(--hover);
+}
+
+.math-block-content {
+  min-height: 1.5em;
+  outline: none;
+  cursor: pointer;
+}
+
+.math-block-content .katex-display {
+  margin: 0;
+}
+
+.block-drag-handle {
+  cursor: grab;
+}
+
+.block-drag-handle:active {
+  cursor: grabbing;
+}
+
+.block-drop-indicator {
+  position: absolute;
+  z-index: 12;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .markdown-prose {
+    padding: 30px 24px 110px;
+  }
+
+  .markdown-prose h1 {
+    font-size: 1.85em;
+  }
+
+  .markdown-prose h2 {
+    font-size: 1.48em;
+  }
+
+  .block-handle {
+    display: none;
+  }
+}

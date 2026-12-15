@@ -1,0 +1,217 @@
+/* Theme styles for Markmen's six built-in reading themes. */
+
+[data-theme="gothic"] {
+  --bg: #fcfcfc;
+  --panel: #f6f6f6;
+  --text: #111111;
+}
+
+[data-theme="gothic"] .markdown-prose {
+  max-width: min(var(--content-width), 914px);
+  color: #111;
+  font-family: "Century Gothic", "Yu Gothic", "PingFang SC", sans-serif;
+  font-weight: 300;
+}
+
+[data-theme="gothic"] .markdown-prose h1,
+[data-theme="gothic"] .markdown-prose h2 {
+  padding: 0 30px;
+  border: 0;
+  font-weight: 400;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+[data-theme="gothic"] .markdown-prose h1 {
+  margin-top: 2.5rem;
+  font-size: 2.4em;
+  line-height: 2.6rem;
+}
+
+[data-theme="gothic"] .markdown-prose h2 {
+  margin-top: 2.4rem;
+  font-size: 1.65em;
+}
+
+[data-theme="newsprint"] {
+  --bg: #f3f2ee;
+  --panel: #ecebe5;
+  --text: #1f0909;
+  --border: #dcd8ce;
+}
+
+[data-theme="newsprint"] .markdown-prose {
+  max-width: min(var(--content-width), 640px);
+  color: #1f0909;
+  font-family: "Times New Roman", "Songti SC", serif;
+  line-height: 1.55;
+}
+
+[data-theme="newsprint"] .markdown-prose h1,
+[data-theme="newsprint"] .markdown-prose h2,
+[data-theme="newsprint"] .markdown-prose h3 {
+  border: 0;
+}
+
+[data-theme="newsprint"] .markdown-prose h1 {
+  margin-top: 2em;
+  padding-bottom: 0.45em;
+  border-bottom: 1px solid;
+  font-size: 1.9em;
+}
+
+[data-theme="newsprint"] .markdown-prose h2 {
+  margin-top: 2.3em;
+  font-size: 1.35em;
+}
+
+[data-theme="newsprint"] .markdown-prose h3 {
+  font-size: 1.15em;
+  font-weight: 400;
+}
+
+[data-theme="newsprint"] .markdown-prose blockquote {
+  color: #5f4b44;
+  border-left-color: #918a80;
+}
+
+[data-theme="night"] {
+  --bg: #363b40;
+  --panel: #2e3033;
+  --text: #d4d7db;
+  --muted: #9da2a9;
+  --border: #4b4e53;
+  --hover: #42464b;
+  --selected: #494e55;
+}
+
+[data-theme="night"] .markdown-prose {
+  max-width: min(var(--content-width), 914px);
+  color: #b8bfc6;
+  font-family: "Helvetica Neue", "PingFang SC", sans-serif;
+}
+
+[data-theme="night"] .markdown-prose h1,
+[data-theme="night"] .markdown-prose h2,
+[data-theme="night"] .markdown-prose h3,
+[data-theme="night"] .markdown-prose h4 {
+  border: 0;
+  color: #dedede;
+  font-family: "Lucida Grande", "PingFang SC", sans-serif;
+}
+
+[data-theme="night"] .markdown-prose h1 {
+  font-size: 2.5rem;
+  font-weight: 400;
+}
+
+[data-theme="night"] .markdown-prose h2 {
+  font-size: 1.63rem;
+  font-weight: 700;
+}
+
+[data-theme="night"] .markdown-prose code,
+[data-theme="night"] .markdown-prose pre {
+  border-color: #474a4f;
+  background: #2c2f33;
+  color: #c6cbd0;
+}
+
+[data-theme="night"] .markdown-prose table td,
+[data-theme="night"] .markdown-prose table th {
+  border-color: #55595e;
+}
+
+[data-theme="night"] .markdown-prose table tr:nth-child(2n),
+[data-theme="night"] .markdown-prose table thead {
+  background: #393e44;
+}
+
+[data-theme="night"] .markdown-prose ::selection {
+  color: #fff;
+  background: #4a89dc;
+}
+
+[data-theme="night"] .markdown-prose a {
+  color: #6dc1e7;
+}
+
+[data-theme="pixyll"] .markdown-prose {
+  max-width: min(var(--content-width), 914px);
+  color: #333;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+}
+
+[data-theme="pixyll"] .markdown-prose h1,
+[data-theme="pixyll"] .markdown-prose h2,
+[data-theme="pixyll"] .markdown-prose h3 {
+  border: 0;
+  letter-spacing: 0;
+}
+
+[data-theme="pixyll"] .markdown-prose h1 {
+  color: #277a99;
+  font-size: 2.25em;
+}
+
+[data-theme="pixyll"] .markdown-prose h2 {
+  font-size: 1.75em;
+}
+
+[data-theme="pixyll"] .markdown-prose a {
+  color: #277a99;
+}
+
+[data-theme="pixyll"] .markdown-prose blockquote {
+  color: #69747a;
+  border-left-color: #afbac0;
+}
+
+[data-theme="whitey"] {
+  --bg: #fefefe;
+}
+
+[data-theme="whitey"] .markdown-prose {
+  max-width: min(var(--content-width), 960px);
+  color: #333;
+  font-family: Palatino, "Songti SC", serif;
+  font-size: calc(var(--editor-font-size) + 2px);
+  line-height: 1.53;
+  text-align: justify;
+}
+
+[data-theme="whitey"] .markdown-prose h1,
+[data-theme="whitey"] .markdown-prose h2,
+[data-theme="whitey"] .markdown-prose h3 {
+  border: 0;
+  font-weight: 400;
+  text-align: center;
+}
+
+[data-theme="whitey"] .markdown-prose h1 {
+  font-size: 2.7em;
+}
+
+[data-theme="whitey"] .markdown-prose h2 {
+  font-size: 1.6em;
+}
+
+[data-theme="whitey"] .markdown-prose h2::after {
+  display: block;
+  width: 100px;
+  height: 1px;
+  margin: 7px auto 0;
+  content: "";
+  background: currentColor;
+}
+
+[data-theme="whitey"] .markdown-prose h3 {
+  font-size: 1.22em;
+  font-style: italic;
+}
+
+[data-theme="whitey"] .markdown-prose code,
+[data-theme="whitey"] .markdown-prose pre {
+  border-color: #ddd;
+  background: #fff;
+}
