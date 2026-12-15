@@ -110,9 +110,15 @@ jobs:
         shell: pwsh
         run: dotnet build native/windows/src/Markmen.App/Markmen.App.csproj --configuration Release -p:Platform=x64
 
+      - name: Package Windows portable build
+        shell: pwsh
+        run: ./native/windows/build.ps1 -SkipRendererBuild
+
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
           name: markmen-windows-native
-          path: native/windows/src/Markmen.App/bin/**
+          path: |
+            native/windows/src/Markmen.App/bin/**
+            native/windows/dist/**
           if-no-files-found: error

@@ -117,8 +117,9 @@ API，因此 Windows 原生应用不能在 macOS 或 Linux 上得到受支持的
   `build/Markmen.app` 作为 Actions artifact；构建前执行根目录的
   `npm run typecheck` 与 `npm test`。
 - Windows Runner 构建共享 Renderer，直接运行 `Markmen.Core.Tests.csproj`
-  的测试，再以 `x64` 单独构建 WinUI 3 应用，将 App 的 `bin/` 内容作为
-  Actions artifact。
+  的测试，再以 `x64` 单独构建 WinUI 3 应用，并执行
+  `build.ps1 -SkipRendererBuild` 验证便携包与 ZIP 产物，将 `bin/` 与
+  `dist/` 内容作为 Actions artifact。
 
 工作流只有 `contents: read` 权限，不创建 Release、不上传 NuGet/npm 包，也不会
 触发生产环境部署。
