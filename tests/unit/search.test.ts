@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { findSourceMatches, replaceAllSourceMatches, replaceSourceMatch } from "./search";
+import {
+  findSourceMatches,
+  replaceAllSourceMatches,
+  replaceSourceMatch
+} from "../../src/lib/search";
 
 describe("source search", () => {
   it("finds every match on a line case-insensitively", () => {

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 type MockOptions = {
-  files?: Record<string, string>;
+  files: Record<string, string>;
   pendingPaths?: string[];
   lastFile?: string;
 };

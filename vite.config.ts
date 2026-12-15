@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   base: "./",
   test: {
-    include: ["src/**/*.test.ts"]
+    include: ["tests/unit/**/*.test.{ts,tsx}"]
   },
   build: {
     outDir: "dist",

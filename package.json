@@ -1,7 +1,8 @@
 {
   "name": "markmen",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A local-first Markdown reader.",
+  "type": "module",
   "main": "electron/main.cjs",
   "productName": "Markmen",
   "author": "ldcdut",
@@ -18,7 +19,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
-  "dependencies": {
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
     "@tiptap/core": "^3.32.0",
     "@tiptap/extension-character-count": "^3.32.0",
     "@tiptap/extension-code-block-lowlight": "^3.32.0",
@@ -39,20 +41,6 @@
     "@tiptap/pm": "^3.32.0",
     "@tiptap/react": "^3.32.0",
     "@tiptap/starter-kit": "^3.32.0",
-    "dompurify": "^3.4.17",
-    "highlight.js": "^11.12.0",
-    "katex": "^0.16.22",
-    "lowlight": "^3.3.0",
-    "lucide-react": "^0.468.0",
-    "marked": "^18.1.1",
-    "mermaid": "^12.2.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "turndown": "^7.2.4",
-    "turndown-plugin-gfm": "^1.0.2"
-  },
-  "devDependencies": {
-    "@playwright/test": "^1.64.1",
     "@types/dompurify": "^3.0.5",
     "@types/katex": "^0.16.7",
     "@types/node": "^24.10.0",
@@ -62,9 +50,20 @@
     "@vitejs/plugin-react": "^5.1.0",
     "concurrently": "^9.2.1",
     "cross-env": "^10.1.0",
+    "dompurify": "^3.4.17",
     "electron": "^44.9.0",
     "electron-builder": "^26.15.3",
+    "highlight.js": "^11.12.0",
+    "katex": "^0.16.22",
+    "lowlight": "^3.3.0",
+    "lucide-react": "^0.468.0",
+    "marked": "^18.1.1",
+    "mermaid": "^12.2.0",
     "png-to-ico": "^3.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "turndown": "^7.2.4",
+    "turndown-plugin-gfm": "^1.0.2",
     "typescript": "^5.9.3",
     "vite": "^8.3.4",
     "vitest": "^4.0.18",
@@ -74,6 +73,14 @@
     "appId": "io.markmen.reader",
     "productName": "Markmen",
     "asar": true,
+    "electronLanguages": [
+      "en",
+      "en-US",
+      "zh-CN",
+      "zh_CN",
+      "zh-TW",
+      "zh_TW"
+    ],
     "directories": {
       "output": "release"
     },
@@ -150,6 +157,9 @@
           ]
         }
       ]
+    },
+    "dmg": {
+      "format": "UDBZ"
     },
     "nsis": {
       "oneClick": false,

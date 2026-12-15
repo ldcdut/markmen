@@ -7,7 +7,7 @@ import {
   resolveAssetPath,
   resolvePortablePath,
   toAssetUrl
-} from "./paths";
+} from "../../src/lib/paths";
 
 describe("portable paths", () => {
   it("resolves POSIX and Windows relative paths with parent segments", () => {

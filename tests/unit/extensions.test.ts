@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Editor } from "@tiptap/core";
-import { createEditorExtensions } from "./extensions";
+import { createEditorExtensions } from "../../src/editor/extensions";
 
 function roundtrip(markdown: string) {
   const editor = new Editor({

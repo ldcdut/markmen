@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveTheme } from "./theme";
+import { resolveTheme } from "../../src/lib/theme";
 
 describe("theme resolution", () => {
   it("uses Night only when following a dark system", () => {

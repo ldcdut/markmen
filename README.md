@@ -18,8 +18,8 @@ Markmen 是一款本地优先、无需账户与订阅的 Markdown 阅读器。
 
 ## 下载
 
-- macOS (Apple Silicon)：[Markmen-1.0.0-arm64.dmg](https://github.com/ldcdut/markmen/releases/download/v1.0.0/Markmen-1.0.0-arm64.dmg)
-- Windows (x64)：[Markmen-Setup-1.0.0.exe](https://github.com/ldcdut/markmen/releases/download/v1.0.0/Markmen-Setup-1.0.0.exe)
+- macOS (Apple Silicon)：[Markmen-1.0.1-arm64.dmg](https://github.com/ldcdut/markmen/releases/download/v1.0.1/Markmen-1.0.1-arm64.dmg)
+- Windows (x64)：[Markmen-Setup-1.0.1.exe](https://github.com/ldcdut/markmen/releases/download/v1.0.1/Markmen-Setup-1.0.1.exe)
 - 查看全部版本：[Releases](https://github.com/ldcdut/markmen/releases)
 
 ## 开发
@@ -42,12 +42,26 @@ npm run build
 open release/mac-arm64/Markmen.app
 ```
 
+## 项目结构
+
+```text
+markmen/
+├── electron/          # Electron 主进程与预加载脚本
+├── src/               # React 界面、编辑器与 Markdown 渲染代码
+├── tests/
+│   ├── unit/          # Vitest 单元测试
+│   └── e2e/           # Playwright 端到端测试
+├── build/             # 应用图标与打包资源
+├── docs/screenshots/  # README 截图
+└── release/           # 本地构建产物（不提交）
+```
+
 ## 测试
 
 ```bash
 npm run typecheck
 npm test
-npx playwright test
+npm run test:e2e
 ```
 
 Playwright 配置使用本机 Google Chrome，不额外下载 Chromium。

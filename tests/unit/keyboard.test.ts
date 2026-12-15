@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commandFromKeyboard } from "./keyboard";
+import { commandFromKeyboard } from "../../src/lib/keyboard";
 
 function keyEvent(overrides: Partial<KeyboardEvent>): KeyboardEvent {
   return {

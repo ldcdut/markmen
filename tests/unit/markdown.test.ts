@@ -6,7 +6,7 @@ import {
   renderMarkdownDocumentAsync,
   renderMermaidMarkdown,
   wordCount
-} from "./markdown";
+} from "../../src/lib/markdown";
 
 describe("markdown rendering", () => {
   it("renders GitHub-flavored tables", () => {

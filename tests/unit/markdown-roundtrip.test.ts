@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { markdownToHtml } from "./markdown";
+import { markdownToHtml } from "../../src/lib/markdown";
 
 function normalizeSerializedMarkdown(markdown: string): string {
   return markdown
