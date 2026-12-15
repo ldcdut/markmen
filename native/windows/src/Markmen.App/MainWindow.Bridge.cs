@@ -759,7 +759,7 @@ public sealed partial class MainWindow
                 SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
                 SuggestedFileName = Path.GetFileNameWithoutExtension(pending.DocumentName)
             };
-            picker.FileTypeChoices.Add("HTML", new[] { ".html", ".htm" });
+            picker.FileTypeChoices.Add("HTML", HtmlSaveExtensions);
             InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
             var file = await picker.PickSaveFileAsync();
             if (file is null)
@@ -807,7 +807,7 @@ public sealed partial class MainWindow
                 SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
                 SuggestedFileName = Path.GetFileNameWithoutExtension(documentName)
             };
-            picker.FileTypeChoices.Add("PDF", new[] { ".pdf" });
+            picker.FileTypeChoices.Add("PDF", PdfSaveExtensions);
             InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
             var file = await picker.PickSaveFileAsync();
             if (file is null)

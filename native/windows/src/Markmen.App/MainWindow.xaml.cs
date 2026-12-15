@@ -19,6 +19,10 @@ namespace Markmen.App;
     Justification = "Disposable resources are released when the window closes.")]
 public sealed partial class MainWindow : Window
 {
+    private static readonly string[] MarkdownSaveExtensions = [".md", ".markdown", ".txt"];
+    private static readonly string[] HtmlSaveExtensions = [".html", ".htm"];
+    private static readonly string[] PdfSaveExtensions = [".pdf"];
+
     private readonly SettingsStore _settingsStore = new();
     private readonly SessionStore _sessionStore = new();
     private readonly Workspace _workspace = new();
