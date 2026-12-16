@@ -389,7 +389,7 @@ public sealed partial class MainWindow
 
     public sealed record SearchRow(int Index, string LineLabel, string Preview);
 
-    private sealed class OutlineRow
+    public sealed class OutlineRow
     {
         public OutlineRow(OutlineItem item)
         {
