@@ -131,7 +131,7 @@ jobs:
           if (Test-Path "$root/Microsoft.ui.xaml.dll") {
               throw "The portable package unexpectedly contains the Windows App Runtime."
           }
-          if (Test-Path "$root/onnxruntime.dll" -or Test-Path "$root/DirectML.dll") {
+          if ((Test-Path "$root/onnxruntime.dll") -or (Test-Path "$root/DirectML.dll")) {
               throw "The portable package unexpectedly contains unused AI/ML runtime components."
           }
           if (-not (Test-Path "$root/Microsoft.WindowsAppRuntime.Bootstrap.dll")) {
