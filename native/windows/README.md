@@ -14,7 +14,9 @@ The published portable ZIP is framework-dependent. Target machines need the
 .NET 10 Desktop Runtime (x64), Windows App Runtime 2.7 (x64), and WebView2
 Runtime. If .NET or Windows App Runtime is missing, the application host shows
 an installation prompt and opens the corresponding official download page.
-Markmen does not download or execute installers silently.
+If WebView2 Runtime is missing, Markmen shows its own prompt and opens the
+official WebView2 download page. Markmen does not download or execute installers
+silently.
 
 ## Build
 

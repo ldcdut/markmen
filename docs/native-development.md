@@ -31,7 +31,8 @@ native/
 - macOS：Xcode（Swift 6）与 macOS 14 或更新系统。
 - Windows：Windows 10 1809/Windows 11、.NET 10 SDK 和 WebView2 Runtime
   （Windows 11 通常已内置）。发布包不内置 .NET 10 Desktop Runtime 与
-  Windows App Runtime 2.7，缺少时会提示并打开官方安装页面。
+  Windows App Runtime 2.7，WebView2 Runtime 使用系统组件；任一组件缺失时
+  都会提示并打开对应的官方安装页面。
 
 ## 构建共享 Renderer
 

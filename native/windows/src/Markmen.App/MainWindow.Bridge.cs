@@ -17,6 +17,8 @@ namespace Markmen.App;
 
 public sealed partial class MainWindow
 {
+    private const string WebView2DownloadUrl =
+        "https://developer.microsoft.com/microsoft-edge/webview2/";
     private static readonly JsonSerializerOptions NativeJsonOptions = new(JsonSerializerDefaults.Web)
     {
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
@@ -87,6 +89,21 @@ public sealed partial class MainWindow
     {
         try
         {
+            try
+            {
+                var browserVersion = CoreWebView2Environment.GetAvailableBrowserVersionString();
+                if (string.IsNullOrWhiteSpace(browserVersion))
+                {
+                    throw new InvalidOperationException("WebView2 Runtime is unavailable.");
+                }
+            }
+            catch (Exception)
+            {
+                LoadingOverlay.Visibility = Visibility.Collapsed;
+                await ShowWebView2InstallPromptAsync();
+                return;
+            }
+
             var rendererDirectory = ResolveRendererDirectory();
             await DocumentWebView.EnsureCoreWebView2Async();
             _coreWebView2 = DocumentWebView.CoreWebView2
@@ -116,6 +133,50 @@ public sealed partial class MainWindow
         {
             LoadingOverlay.Visibility = Visibility.Collapsed;
             ShowMessage($"无法启动文档渲染器：{exception.Message}");
+        }
+    }
+
+    private async Task ShowWebView2InstallPromptAsync()
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = RootGrid.XamlRoot,
+            Title = "需要安装 WebView2 Runtime",
+            Content = new TextBlock
+            {
+                Text = "Markmen 需要 Microsoft Edge WebView2 Runtime 才能显示文档。"
+                    + "点击“下载 WebView2”将打开微软官方安装页面，安装完成后请重新启动 Markmen。",
+                TextWrapping = TextWrapping.Wrap
+            },
+            PrimaryButtonText = "下载 WebView2",
+            CloseButtonText = "稍后",
+            DefaultButton = ContentDialogButton.Primary
+        };
+
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        {
+            try
+            {
+                using var process = System.Diagnostics.Process.Start(
+                    new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = WebView2DownloadUrl,
+                        UseShellExecute = true
+                    });
+                ShowMessage(
+                    "请安装 WebView2 Runtime 后重新启动 Markmen。",
+                    InfoBarSeverity.Warning);
+            }
+            catch (Exception exception)
+            {
+                ShowMessage($"无法打开 WebView2 下载页面：{exception.Message}");
+            }
+        }
+        else
+        {
+            ShowMessage(
+                "WebView2 Runtime 未安装，文档区域无法显示。",
+                InfoBarSeverity.Warning);
         }
     }
 
