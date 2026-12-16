@@ -114,6 +114,27 @@ jobs:
         shell: pwsh
         run: ./native/windows/build.ps1 -SkipRendererBuild
 
+      - name: Verify framework-dependent Windows package
+        shell: pwsh
+        run: |
+          $root = "native/windows/dist/Markmen"
+          $runtimeConfig = Get-Content "$root/Markmen.runtimeconfig.json" -Raw | ConvertFrom-Json
+          if ($null -ne $runtimeConfig.runtimeOptions.includedFrameworks) {
+              throw "The portable package must not include the .NET runtime."
+          }
+          if (@($runtimeConfig.runtimeOptions.frameworks).Count -eq 0) {
+              throw "The portable package must declare its required .NET framework."
+          }
+          if (Test-Path "$root/coreclr.dll") {
+              throw "The portable package unexpectedly contains coreclr.dll."
+          }
+          if (Test-Path "$root/Microsoft.ui.xaml.dll") {
+              throw "The portable package unexpectedly contains the Windows App Runtime."
+          }
+          if (-not (Test-Path "$root/Microsoft.WindowsAppRuntime.Bootstrap.dll")) {
+              throw "The Windows App Runtime bootstrap DLL is missing."
+          }
+
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:

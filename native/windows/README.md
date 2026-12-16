@@ -10,6 +10,12 @@ current default version is `1.0.1`.
 - Node.js and npm (only to build the shared document renderer)
 - Windows PowerShell 5.1 or PowerShell 7
 
+The published portable ZIP is framework-dependent. Target machines need the
+.NET 10 Desktop Runtime (x64), Windows App Runtime 2.7 (x64), and WebView2
+Runtime. If .NET or Windows App Runtime is missing, the application host shows
+an installation prompt and opens the corresponding official download page.
+Markmen does not download or execute installers silently.
+
 ## Build
 
 From this directory:
@@ -19,8 +25,8 @@ From this directory:
 ```
 
 The script builds `native/shared/editor`, generates MSIX logo assets from
-`build/icon.png`, publishes an unpackaged x64 build to `dist\Markmen`, and
-creates `dist\Markmen-1.0.1-win-x64.zip`.
+`build/icon.png`, publishes a framework-dependent unpackaged x64 build to
+`dist\Markmen`, and creates `dist\Markmen-1.0.1-win-x64.zip`.
 
 Useful variations:
 

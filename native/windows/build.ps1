@@ -135,9 +135,10 @@ $publishArguments = @(
     $projectPath,
     "-c", $Configuration,
     "-r", $Runtime,
-    "--self-contained", "true",
+    "--self-contained", "false",
     "-p:WindowsPackageType=None",
-    "-p:WindowsAppSDKSelfContained=true",
+    "-p:WindowsAppSDKSelfContained=false",
+    "-p:WindowsAppSDKBootstrapAutoInitializeOptions_Default=true",
     "-p:PublishReadyToRun=false",
     "-o", $portableOutput
 ) + $versionProperties
@@ -146,6 +147,27 @@ Write-Host "Publishing unpackaged Markmen $productVersion for $Runtime..."
 & dotnet @publishArguments
 if ($LASTEXITCODE -ne 0) {
     throw "dotnet publish failed with exit code $LASTEXITCODE."
+}
+
+$runtimeConfigPath = Join-Path $portableOutput "Markmen.runtimeconfig.json"
+if (-not (Test-Path $runtimeConfigPath)) {
+    throw "Framework-dependent runtime config was not found at $runtimeConfigPath."
+}
+$runtimeConfig = Get-Content $runtimeConfigPath -Raw | ConvertFrom-Json
+if ($null -ne $runtimeConfig.runtimeOptions.includedFrameworks) {
+    throw "Markmen.runtimeconfig.json includes the .NET runtime instead of referencing it."
+}
+if (@($runtimeConfig.runtimeOptions.frameworks).Count -eq 0) {
+    throw "Markmen.runtimeconfig.json does not declare a required .NET framework."
+}
+if (Test-Path (Join-Path $portableOutput "coreclr.dll")) {
+    throw "Portable output unexpectedly contains coreclr.dll."
+}
+if (Test-Path (Join-Path $portableOutput "Microsoft.ui.xaml.dll")) {
+    throw "Portable output unexpectedly contains the Windows App Runtime."
+}
+if (-not (Test-Path (Join-Path $portableOutput "Microsoft.WindowsAppRuntime.Bootstrap.dll"))) {
+    throw "Windows App Runtime bootstrap DLL is missing."
 }
 
 $archivePath = Join-Path $outputRoot "Markmen-$productVersion-$Runtime.zip"
@@ -185,9 +207,9 @@ if ($Package) {
         $projectPath,
         "-c", $Configuration,
         "-r", $Runtime,
-        "--self-contained", "true",
+        "--self-contained", "false",
         "-p:WindowsPackageType=MSIX",
-        "-p:WindowsAppSDKSelfContained=true",
+        "-p:WindowsAppSDKSelfContained=false",
         "-p:GenerateAppxPackageOnBuild=true",
         "-p:AppxPackageSigningEnabled=false",
         "-p:AppxBundle=Never",

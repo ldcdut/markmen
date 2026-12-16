@@ -30,7 +30,8 @@ native/
 - Node.js 24、npm 11 或更新版本。
 - macOS：Xcode（Swift 6）与 macOS 14 或更新系统。
 - Windows：Windows 10 1809/Windows 11、.NET 10 SDK 和 WebView2 Runtime
-  （Windows 11 通常已内置）。
+  （Windows 11 通常已内置）。发布包不内置 .NET 10 Desktop Runtime 与
+  Windows App Runtime 2.7，缺少时会提示并打开官方安装页面。
 
 ## 构建共享 Renderer
 
@@ -119,7 +120,8 @@ API，因此 Windows 原生应用不能在 macOS 或 Linux 上得到受支持的
 - Windows Runner 构建共享 Renderer，直接运行 `Markmen.Core.Tests.csproj`
   的测试，再以 `x64` 单独构建 WinUI 3 应用，并执行
   `build.ps1 -SkipRendererBuild` 验证便携包与 ZIP 产物，将 `bin/` 与
-  `dist/` 内容作为 Actions artifact。
+  `dist/` 内容作为 Actions artifact；同时检查 ZIP 未包含 .NET 或
+  Windows App Runtime，并保留运行时引导组件。
 
 工作流只有 `contents: read` 权限，不创建 Release、不上传 NuGet/npm 包，也不会
 触发生产环境部署。
