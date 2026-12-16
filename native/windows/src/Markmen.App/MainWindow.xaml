@@ -137,7 +137,7 @@
             <Border
                 x:Name="SidebarBorder"
                 Grid.Column="0"
-                Width="270"
+                Width="220"
                 BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                 BorderThickness="0,0,1,0"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
@@ -147,38 +147,91 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Row="0" Padding="10,8" Spacing="8">
-                        <TextBlock
-                            FontSize="12"
-                            FontWeight="SemiBold"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Text="导航" />
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button
-                                x:Name="OutlineModeButton"
-                                Padding="8,4"
-                                Click="OnShowOutlineClick"
-                                Content="大纲" />
-                            <Button
-                                x:Name="FilesModeButton"
-                                Padding="8,4"
-                                Click="OnShowFilesClick"
-                                Content="文件" />
-                            <Button
-                                x:Name="SearchModeButton"
-                                Padding="8,4"
-                                Click="OnShowSearchClick"
-                                Content="搜索" />
-                        </StackPanel>
+                    <StackPanel
+                        Grid.Row="0"
+                        Height="37"
+                        Padding="8,4"
+                        Orientation="Horizontal"
+                        Spacing="2">
+                        <Button
+                            x:Name="FilesModeButton"
+                            MinWidth="30"
+                            Height="29"
+                            Padding="7,0"
+                            AutomationProperties.Name="文件"
+                            BorderThickness="0"
+                            Click="OnShowFilesClick"
+                            CornerRadius="4"
+                            ToolTipService.ToolTip="文件">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon FontSize="14" Glyph="&#xE8B7;" />
+                                <TextBlock FontSize="12" Text="文件" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            x:Name="OutlineModeButton"
+                            MinWidth="30"
+                            Height="29"
+                            Padding="7,0"
+                            AutomationProperties.Name="大纲"
+                            BorderThickness="0"
+                            Click="OnShowOutlineClick"
+                            CornerRadius="4"
+                            ToolTipService.ToolTip="大纲">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon FontSize="14" Glyph="&#xE8A5;" />
+                                <TextBlock FontSize="12" Text="大纲" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            x:Name="SearchModeButton"
+                            MinWidth="30"
+                            Height="29"
+                            Padding="8,0"
+                            AutomationProperties.Name="搜索"
+                            BorderThickness="0"
+                            Click="OnShowSearchClick"
+                            CornerRadius="4"
+                            ToolTipService.ToolTip="搜索">
+                            <FontIcon FontSize="14" Glyph="&#xE721;" />
+                        </Button>
                     </StackPanel>
 
                     <Grid Grid.Row="1">
                         <ListView
                             x:Name="OutlineList"
-                            DisplayMemberPath="Text"
                             IsItemClickEnabled="False"
                             SelectionChanged="OnOutlineSelectionChanged"
-                            SelectionMode="Single" />
+                            SelectionMode="Single">
+                            <ListView.Header>
+                                <TextBlock
+                                    Margin="5"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="大纲" />
+                            </ListView.Header>
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="MinHeight" Value="26" />
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock
+                                        Padding="{Binding Padding}"
+                                        FontSize="12"
+                                        FontWeight="{Binding FontWeight}"
+                                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                        Opacity="{Binding Opacity}"
+                                        Text="{Binding Text}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="NoWrap" />
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
 
                         <ListView
                             x:Name="FileList"
@@ -196,19 +249,27 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
+                            <TextBlock
+                                Grid.Row="0"
+                                Margin="0,1,0,-1"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="在文档中搜索" />
                             <TextBox
                                 x:Name="SearchQueryBox"
-                                Grid.Row="0"
+                                Grid.Row="1"
                                 PlaceholderText="查找"
                                 TextChanged="OnSearchQueryChanged" />
                             <TextBox
                                 x:Name="ReplaceQueryBox"
-                                Grid.Row="1"
+                                Grid.Row="2"
                                 PlaceholderText="替换为" />
                             <StackPanel
-                                Grid.Row="2"
+                                Grid.Row="3"
                                 Orientation="Horizontal"
                                 Spacing="4">
                                 <Button Padding="8,4" Click="OnSearchNextClicked" Content="下一个" />
@@ -217,7 +278,7 @@
                             </StackPanel>
                             <ListView
                                 x:Name="SearchList"
-                                Grid.Row="3"
+                                Grid.Row="4"
                                 SelectionChanged="OnSearchSelectionChanged"
                                 SelectionMode="Single">
                                 <ListView.ItemTemplate>

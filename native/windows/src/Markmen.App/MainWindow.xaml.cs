@@ -3,13 +3,16 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Markmen.Core.Models;
 using Markmen.Core.Services;
+using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using WinRT.Interop;
 using Windows.Graphics;
 using Windows.System;
+using Windows.UI;
 
 namespace Markmen.App;
 
@@ -245,6 +248,7 @@ public sealed partial class MainWindow : Window
         }
 
         ApplyTheme();
+        ApplyPreferencesToUi();
         _ = SendPreferencesAsync();
     }
 
@@ -252,15 +256,9 @@ public sealed partial class MainWindow : Window
     {
         _settings.Preferences.Normalize();
         SidebarBorder.Visibility = _sidebarVisible ? Visibility.Visible : Visibility.Collapsed;
-        OutlineModeButton.FontWeight = _sidebarMode == SidebarMode.Outline
-            ? Microsoft.UI.Text.FontWeights.SemiBold
-            : Microsoft.UI.Text.FontWeights.Normal;
-        FilesModeButton.FontWeight = _sidebarMode == SidebarMode.Files
-            ? Microsoft.UI.Text.FontWeights.SemiBold
-            : Microsoft.UI.Text.FontWeights.Normal;
-        SearchModeButton.FontWeight = _sidebarMode == SidebarMode.Search
-            ? Microsoft.UI.Text.FontWeights.SemiBold
-            : Microsoft.UI.Text.FontWeights.Normal;
+        ApplySidebarTabAppearance(FilesModeButton, _sidebarMode == SidebarMode.Files);
+        ApplySidebarTabAppearance(OutlineModeButton, _sidebarMode == SidebarMode.Outline);
+        ApplySidebarTabAppearance(SearchModeButton, _sidebarMode == SidebarMode.Search);
         OutlineList.Visibility = _sidebarMode == SidebarMode.Outline
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -272,14 +270,34 @@ public sealed partial class MainWindow : Window
             : Visibility.Collapsed;
     }
 
+    private void ApplySidebarTabAppearance(Button button, bool active)
+    {
+        var preferences = _settings.Preferences;
+        var systemDark = preferences.FollowSystem
+            ? RootGrid.ActualTheme == ElementTheme.Dark
+            : Application.Current.RequestedTheme == ApplicationTheme.Dark;
+        var dark = ThemeNames.IsDark(preferences.Theme, preferences.FollowSystem, systemDark);
+
+        button.FontWeight = active
+            ? Microsoft.UI.Text.FontWeights.SemiBold
+            : Microsoft.UI.Text.FontWeights.Normal;
+        button.Foreground = new SolidColorBrush(
+            active
+                ? dark ? Color.FromArgb(255, 242, 242, 247) : Color.FromArgb(255, 51, 51, 51)
+                : dark ? Color.FromArgb(255, 152, 152, 157) : Color.FromArgb(255, 138, 138, 142));
+        button.Background = new SolidColorBrush(
+            active
+                ? dark ? Color.FromArgb(255, 58, 58, 60) : Color.FromArgb(255, 228, 228, 228)
+                : Colors.Transparent);
+    }
+
     private void ApplyTheme()
     {
         var preferences = _settings.Preferences;
         var systemDark = preferences.FollowSystem
             ? RootGrid.ActualTheme == ElementTheme.Dark
             : Application.Current.RequestedTheme == ApplicationTheme.Dark;
-        var resolved = ThemeNames.Resolve(preferences.Theme, preferences.FollowSystem, systemDark);
-        var dark = string.Equals(resolved, ThemeNames.Night, StringComparison.Ordinal);
+        var dark = ThemeNames.IsDark(preferences.Theme, preferences.FollowSystem, systemDark);
 
         RootGrid.RequestedTheme = preferences.FollowSystem
             ? ElementTheme.Default

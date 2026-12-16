@@ -13,14 +13,16 @@ struct ContentView: View {
         VStack(spacing: 0) {
             TabStripView()
             Divider()
-            HSplitView {
+            HStack(spacing: 0) {
                 if model.showSidebar {
                     MarkmenSidebarView()
-                        .frame(minWidth: 220, idealWidth: 252, maxWidth: 360)
+                        .frame(width: 220)
+                    Divider()
                 }
                 DocumentPane()
                     .frame(minWidth: 470, maxWidth: .infinity, maxHeight: .infinity)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             Divider()
             StatusBarView()
         }
@@ -223,21 +225,35 @@ private struct MarkmenSidebarView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker(
-                "",
-                selection: Binding(
-                    get: { model.sidebarView },
-                    set: { model.setSidebarView($0) }
-                )
-            ) {
-                Text("大纲").tag(SidebarView.outline)
-                Text("文件").tag(SidebarView.files)
-                Text("搜索").tag(SidebarView.search)
+            HStack(spacing: 2) {
+                SidebarTabButton(
+                    icon: "folder",
+                    title: "文件",
+                    active: model.sidebarView == .files,
+                    help: "文件"
+                ) {
+                    model.setSidebarView(.files)
+                }
+                SidebarTabButton(
+                    icon: "doc.text",
+                    title: "大纲",
+                    active: model.sidebarView == .outline,
+                    help: "大纲"
+                ) {
+                    model.setSidebarView(.outline)
+                }
+                SidebarTabButton(
+                    icon: "magnifyingglass",
+                    title: nil,
+                    active: model.sidebarView == .search,
+                    help: "搜索"
+                ) {
+                    model.setSidebarView(.search)
+                }
+                Spacer(minLength: 0)
             }
-            .labelsHidden()
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 8)
+            .frame(height: 37)
 
             Divider()
 
@@ -257,38 +273,104 @@ private struct MarkmenSidebarView: View {
     }
 }
 
+private struct SidebarTabButton: View {
+    let icon: String
+    let title: String?
+    let active: Bool
+    let help: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: icon)
+                    .font(.system(size: 14))
+                if let title {
+                    Text(title)
+                        .font(.system(size: 12, weight: active ? .medium : .regular))
+                }
+            }
+            .foregroundStyle(active ? Color.primary : Color.secondary)
+            .frame(height: 29)
+            .padding(.horizontal, title == nil ? 8 : 7)
+            .frame(minWidth: 30)
+            .background(
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(
+                        active
+                            ? Color.primary.opacity(0.08)
+                            : hovering ? Color.primary.opacity(0.04) : Color.clear
+                    )
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(help)
+        .accessibilityLabel(help)
+    }
+}
+
 private struct OutlineSidebar: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        if model.activeOutline.isEmpty {
-            SidebarEmptyState(
-                icon: "list.bullet.indent",
-                title: "当前文档没有标题"
-            )
-        } else {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 1) {
-                    ForEach(model.activeOutline) { item in
-                        Button {
-                            model.jumpToHeading(item)
-                        } label: {
-                            Text(item.text)
-                                .font(.system(size: 12.5, weight: item.level == 1 ? .semibold : .regular))
-                                .lineLimit(2)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 5)
-                                .padding(.leading, CGFloat(item.level - 1) * 12 + 9)
-                                .padding(.trailing, 8)
-                                .contentShape(Rectangle())
+        VStack(spacing: 0) {
+            SidebarPanelTitle("大纲")
+
+            if model.activeOutline.isEmpty {
+                SidebarEmptyState(
+                    icon: "list.bullet.indent",
+                    title: "当前文档没有标题"
+                )
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 1) {
+                        ForEach(model.activeOutline) { item in
+                            Button {
+                                model.jumpToHeading(item)
+                            } label: {
+                                Text(item.text)
+                                    .font(.system(size: 12, weight: item.level == 1 ? .semibold : .regular))
+                                    .foregroundStyle(item.level == 1 ? Color.primary : Color.secondary)
+                                    .lineLimit(1)
+                                    .truncationMode(.tail)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.vertical, 4)
+                                    .padding(.leading, CGFloat(item.level - 1) * 13 + 6)
+                                    .padding(.trailing, 6)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .help(item.text)
                         }
-                        .buttonStyle(.plain)
-                        .help(item.text)
                     }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 2)
                 }
-                .padding(.vertical, 6)
             }
         }
+    }
+}
+
+private struct SidebarPanelTitle: View {
+    let title: String
+
+    init(_ title: String) {
+        self.title = title
+    }
+
+    var body: some View {
+        HStack {
+            Text(title)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 15)
+        .padding(.top, 11)
+        .padding(.bottom, 6)
     }
 }
 
@@ -402,6 +484,8 @@ private struct SearchSidebar: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            SidebarPanelTitle("在文档中搜索")
+
             VStack(spacing: 7) {
                 HStack(spacing: 6) {
                     TextField("查找当前文档", text: $model.searchQuery)

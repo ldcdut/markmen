@@ -3,6 +3,7 @@ using Markmen.Core.Models;
 using Markmen.Core.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.UI.Text;
 
 namespace Markmen.App;
 
@@ -81,8 +82,10 @@ public sealed partial class MainWindow
         {
             var active = _workspace.ActiveTab;
             OutlineList.ItemsSource = active is null
-                ? Array.Empty<OutlineItem>()
-                : MarkdownTools.ExtractOutline(active.Content);
+                ? Array.Empty<OutlineRow>()
+                : MarkdownTools.ExtractOutline(active.Content)
+                    .Select(item => new OutlineRow(item))
+                    .ToArray();
             OutlineList.SelectedIndex = -1;
         }
         finally
@@ -93,12 +96,12 @@ public sealed partial class MainWindow
 
     private void OnOutlineSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_suppressListSelection || OutlineList.SelectedItem is not OutlineItem item)
+        if (_suppressListSelection || OutlineList.SelectedItem is not OutlineRow row)
         {
             return;
         }
 
-        _ = SendBridgeAsync(new { type = "scrollToHeading", headingIndex = item.HeadingIndex });
+        _ = SendBridgeAsync(new { type = "scrollToHeading", headingIndex = row.HeadingIndex });
         _suppressListSelection = true;
         OutlineList.SelectedIndex = -1;
         _suppressListSelection = false;
@@ -385,4 +388,28 @@ public sealed partial class MainWindow
         FolderNode Node);
 
     public sealed record SearchRow(int Index, string LineLabel, string Preview);
+
+    private sealed class OutlineRow
+    {
+        public OutlineRow(OutlineItem item)
+        {
+            HeadingIndex = item.HeadingIndex;
+            Text = item.Text;
+            Padding = new Thickness(Math.Max(0, item.Level - 1) * 13 + 6, 4, 8, 4);
+            FontWeight = item.Level == 1
+                ? Microsoft.UI.Text.FontWeights.SemiBold
+                : Microsoft.UI.Text.FontWeights.Normal;
+            Opacity = item.Level == 1 ? 1.0 : 0.62;
+        }
+
+        public int HeadingIndex { get; }
+
+        public string Text { get; }
+
+        public Thickness Padding { get; }
+
+        public FontWeight FontWeight { get; }
+
+        public double Opacity { get; }
+    }
 }
