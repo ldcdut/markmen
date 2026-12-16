@@ -28,15 +28,16 @@ From this directory:
 
 The script builds `native/shared/editor`, generates MSIX logo assets from
 `build/icon.png`, publishes a framework-dependent unpackaged x64 build to
-`dist\Markmen`, and creates `dist\Markmen-1.0.1-win-x64.zip`.
+`dist\Markmen`, and creates
+`dist\Markmen-1.0.1-native-win-x64.zip`.
 
 Useful variations:
 
 ```powershell
 .\build.ps1 -SkipRendererBuild
 .\build.ps1 -Package
-.\build.ps1 -Version 1.1.0
-.\build.ps1 -Package -Version 1.1.0
+.\build.ps1 -Version 1.1.0 -ReleaseTag v1.1.0-native.1
+.\build.ps1 -Package -Version 1.1.0 -ReleaseTag v1.1.0-native.1
 ```
 
 `-Package` additionally tries to produce an unsigned MSIX under
@@ -57,7 +58,10 @@ version to both publish targets:
 - The MSIX manifest is generated from `Package.appxmanifest` with its
   `Identity/@Version` stamped to the normalized version.
 - The portable archive is named
-  `dist\Markmen-<Version>-win-x64.zip`, matching the product version.
+  `dist\Markmen-<Version>-native-win-x64.zip`, matching the product version.
+- `-ReleaseTag` accepts `v<Version>-native.N` and is embedded as
+  `MarkmenReleaseTag` assembly metadata for update checks. Its numeric version
+  must match `-Version`; the default is `v1.0.1-native.5`.
 
 The default `Version` in `src/Markmen.App/Markmen.App.csproj` and the default
 `Identity/@Version` in `Package.appxmanifest` are both `1.0.1` /
@@ -87,6 +91,11 @@ image asset protocol, and print/export orchestration are native C#. The
 document editing surface is the shared TypeScript renderer hosted in WebView2,
 which is a system component on Windows 11 and available through the Evergreen
 WebView2 Runtime on Windows 10.
+
+The client checks GitHub Releases after startup at most once every 24 hours.
+Users can disable automatic checks in Preferences or run “帮助 → 检查更新…”
+manually. Markmen only opens the official ZIP download and never downloads,
+installs, or replaces the application automatically.
 
 ## Notes
 

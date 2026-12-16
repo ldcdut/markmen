@@ -379,6 +379,11 @@ final class MarkmenCoreTests: XCTestCase {
             plistObject?["CFBundleShortVersionString"] as? String,
             projectVersion
         )
+        let releaseTag = try XCTUnwrap(
+            plistObject?["MarkmenReleaseTag"] as? String
+        )
+        XCTAssertNotNil(MarkmenReleaseVersion(releaseTag))
+        XCTAssertTrue(releaseTag.hasPrefix("v\(projectVersion)-native."))
 
         let readme = try String(
             contentsOf: macOSDirectory.appendingPathComponent("README.md"),

@@ -91,6 +91,11 @@
                 <MenuFlyoutItem Text="最大化 / 还原" Click="OnToggleMaximizeClick" />
             </MenuBarItem>
             <MenuBarItem Title="帮助">
+                <MenuFlyoutItem
+                    x:Name="CheckForUpdatesMenuItem"
+                    Text="检查更新…"
+                    Click="OnCheckForUpdatesClick" />
+                <MenuFlyoutSeparator />
                 <MenuFlyoutItem Text="关于 Markmen" Click="OnAboutClick" />
             </MenuBarItem>
         </MenuBar>

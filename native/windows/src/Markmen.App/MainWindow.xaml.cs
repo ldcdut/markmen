@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
+using Markmen.App.Services;
 using Markmen.Core.Models;
 using Markmen.Core.Services;
 using Microsoft.UI;
@@ -32,6 +33,7 @@ public sealed partial class MainWindow : Window
     private readonly AutosaveCoordinator _autosave;
     private readonly SemaphoreSlim _documentSaveGate = new(1, 1);
     private readonly SemaphoreSlim _sessionSaveGate = new(1, 1);
+    private readonly SemaphoreSlim _dialogGate = new(1, 1);
     private readonly Dictionary<string, long> _appliedSaveRevisions = new(StringComparer.Ordinal);
     private readonly List<string> _pendingStartupPaths = [];
     private readonly ObservableCollection<SearchRow> _searchRows = [];
@@ -185,6 +187,7 @@ public sealed partial class MainWindow : Window
         ApplyTheme();
         RefreshWorkspaceUi();
         await InitializeWebViewAsync();
+        await CheckForUpdatesAsync(manual: false);
     }
 
     private void SetupKeyboardAccelerators()
@@ -509,26 +512,32 @@ public sealed partial class MainWindow : Window
         {
             XamlRoot = RootGrid.XamlRoot,
             Title = "关于 Markmen",
-            Content = $"Markmen {AppVersion}\n\n原生 Windows 客户端：WinUI 3 + WebView2\n本地优先、无需账户与订阅的 Markdown 阅读器。",
+            Content = $"Markmen {BuildMetadata.CurrentReleaseTag}\n\n原生 Windows 客户端：WinUI 3 + WebView2\n本地优先、无需账户与订阅的 Markdown 阅读器。",
             CloseButtonText = "关闭"
         };
-        await dialog.ShowAsync();
+        await ShowDialogSerializedAsync(dialog);
     }
 
-    private static string AppVersion
+    private async Task<ContentDialogResult> ShowDialogSerializedAsync(
+        ContentDialog dialog,
+        bool isUpdatePrompt = false,
+        Func<bool>? canShow = null)
     {
-        get
+        await _dialogGate.WaitAsync();
+        try
         {
-            var version = typeof(MainWindow).Assembly.GetName().Version;
-            if (version is null)
+            if (RootGrid.XamlRoot is null ||
+                (isUpdatePrompt && (_closePromptOpen || _shutdownInProgress)) ||
+                (canShow is not null && !canShow()))
             {
-                return "1.0.0";
+                return ContentDialogResult.None;
             }
 
-            var productVersion = $"{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}";
-            return version.Revision > 0
-                ? $"{productVersion}.{version.Revision}"
-                : productVersion;
+            return await dialog.ShowAsync();
+        }
+        finally
+        {
+            _dialogGate.Release();
         }
     }
 

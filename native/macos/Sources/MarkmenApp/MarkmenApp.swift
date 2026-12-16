@@ -20,6 +20,7 @@ struct MarkmenApp: App {
                 .task {
                     model.connectAppDelegate(appDelegate)
                     model.processLaunchArguments()
+                    model.checkForUpdatesOnLaunchIfNeeded()
                 }
         }
         .defaultSize(width: 1180, height: 780)

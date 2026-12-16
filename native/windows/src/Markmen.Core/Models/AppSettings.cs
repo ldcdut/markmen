@@ -14,6 +14,7 @@ public sealed class AppSettings
     public List<string> RecentFolders { get; set; } = [];
     public string? LastFolder { get; set; }
     public string? LastFile { get; set; }
+    public DateTimeOffset? LastUpdateCheckAt { get; set; }
     public Preferences Preferences { get; set; } = new();
     public WindowBounds Window { get; set; } = new();
 

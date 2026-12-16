@@ -15,6 +15,7 @@ Markmen 是一款本地优先、无需账户与订阅的 Markdown 阅读器。
 - 代码块高亮、表格、任务列表、数学公式与 Mermaid 图表渲染
 - Github、Gothic、Newsprint、Night、Pixyll、Whitey 六套阅读主题
 - 导出为 HTML、PDF 或 Markdown
+- 原生客户端支持 GitHub Release 更新提示与手动检查更新
 
 ## 原生客户端
 
@@ -29,9 +30,9 @@ Markmen 正在按平台提供原生客户端，同时保留 Electron 版本作�
 
 ### 原生预览版
 
-- macOS (Apple Silicon)：[Markmen-1.0.1-native-macos-arm64.dmg](https://github.com/ldcdut/markmen/releases/download/v1.0.1-native.4/Markmen-1.0.1-native-macos-arm64.dmg)，约 4.0 MB
-- Windows (x64)：[Markmen-1.0.1-native-win-x64.zip](https://github.com/ldcdut/markmen/releases/download/v1.0.1-native.4/Markmen-1.0.1-native-win-x64.zip)，约 13 MB，解压后运行 `Markmen.exe`；缺少 .NET 10 Desktop Runtime、Windows App Runtime 2.7 或 WebView2 Runtime 时会提示并打开官方安装页面
-- 校验文件：[SHA256SUMS.txt](https://github.com/ldcdut/markmen/releases/download/v1.0.1-native.4/SHA256SUMS.txt)
+- macOS (Apple Silicon)：[Markmen-1.0.1-native-macos-arm64.dmg](https://github.com/ldcdut/markmen/releases/download/v1.0.1-native.5/Markmen-1.0.1-native-macos-arm64.dmg)，约 4.0 MB
+- Windows (x64)：[Markmen-1.0.1-native-win-x64.zip](https://github.com/ldcdut/markmen/releases/download/v1.0.1-native.5/Markmen-1.0.1-native-win-x64.zip)，约 13 MB，解压后运行 `Markmen.exe`；缺少 .NET 10 Desktop Runtime、Windows App Runtime 2.7 或 WebView2 Runtime 时会提示并打开官方安装页面
+- 校验文件：[SHA256SUMS.txt](https://github.com/ldcdut/markmen/releases/download/v1.0.1-native.5/SHA256SUMS.txt)
 
 ### Electron 稳定版
 
@@ -116,11 +117,13 @@ cd ../windows
 dotnet test tests/Markmen.Core.Tests/Markmen.Core.Tests.csproj
 ```
 
-`.github/workflows/native-ci.yml` 会分别在 macOS 与 Windows Runner 上验证原生客户端，不自动创建 Release。
+`.github/workflows/native-ci.yml` 会分别在 macOS 与 Windows Runner 上验证原生客户端；推送 `v*-native.*` 标签时，`.github/workflows/native-release.yml` 会构建双平台安装包、生成校验文件并创建预发布 Release。
 
 ## 文件与隐私
 
 文档、图片和应用设置都保存在本机。应用没有账户体系、远程同步或订阅逻辑。粘贴图片时会写入当前文档旁的 `assets/` 文件夹。
+
+原生客户端默认每 24 小时访问一次 GitHub Releases 检查新版本，也可以在偏好设置中关闭自动检查；检查请求不会上传文档内容。发现新版本时只打开对应平台的安装包链接，不会自动下载、安装或覆盖当前版本。
 
 ## 快捷键
 

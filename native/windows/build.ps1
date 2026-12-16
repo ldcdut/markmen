@@ -3,6 +3,7 @@ param(
     [string]$Configuration = "Release",
     [string]$Runtime = "win-x64",
     [string]$Version = "1.0.1",
+    [string]$ReleaseTag = "v1.0.1-native.5",
     [switch]$Package,
     [switch]$SkipRendererBuild
 )
@@ -34,11 +35,31 @@ $productVersion = "$major.$minor.$patch"
 if ($versionMatch.Groups['revision'].Success) {
     $productVersion = "$productVersion.$revision"
 }
+
+$ReleaseTag = $ReleaseTag.Trim()
+$releaseTagMatch = [regex]::Match(
+    $ReleaseTag,
+    '^v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-native\.(?<native>\d+)$')
+if (-not $releaseTagMatch.Success) {
+    throw "-ReleaseTag must use vMAJOR.MINOR.PATCH-native.BUILD (for example v1.0.1-native.4)."
+}
+$tagMajor = [int]$releaseTagMatch.Groups['major'].Value
+$tagMinor = [int]$releaseTagMatch.Groups['minor'].Value
+$tagPatch = [int]$releaseTagMatch.Groups['patch'].Value
+$tagNative = [int]$releaseTagMatch.Groups['native'].Value
+if ($tagMajor -ne $major -or $tagMinor -ne $minor -or $tagPatch -ne $patch) {
+    throw "-ReleaseTag $ReleaseTag does not match -Version $productVersion."
+}
+if ($revision -gt 0 -and $tagNative -ne $revision) {
+    throw "-ReleaseTag $ReleaseTag does not match the revision in -Version $productVersion."
+}
+
 $versionProperties = @(
     "-p:Version=$productVersion",
     "-p:AssemblyVersion=$msixVersion",
     "-p:FileVersion=$msixVersion",
-    "-p:InformationalVersion=$productVersion"
+    "-p:InformationalVersion=$productVersion",
+    "-p:MarkmenReleaseTag=$ReleaseTag"
 )
 
 $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -170,7 +191,7 @@ if (-not (Test-Path (Join-Path $portableOutput "Microsoft.WindowsAppRuntime.Boot
     throw "Windows App Runtime bootstrap DLL is missing."
 }
 
-$archivePath = Join-Path $outputRoot "Markmen-$productVersion-$Runtime.zip"
+$archivePath = Join-Path $outputRoot "Markmen-$productVersion-native-$Runtime.zip"
 if (Test-Path $archivePath) {
     Remove-Item -Force $archivePath
 }

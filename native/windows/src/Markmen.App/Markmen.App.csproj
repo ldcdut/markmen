@@ -6,6 +6,7 @@
     <RootNamespace>Markmen.App</RootNamespace>
     <AssemblyName>Markmen</AssemblyName>
     <Version>1.0.1</Version>
+    <MarkmenReleaseTag Condition="'$(MarkmenReleaseTag)' == ''">v1.0.1-native.5</MarkmenReleaseTag>
     <Product>Markmen</Product>
     <Authors>ldcdut</Authors>
     <Description>A local-first Markdown reader.</Description>
@@ -38,6 +39,10 @@
 
   <ItemGroup>
     <ProjectReference Include="../Markmen.Core/Markmen.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="MarkmenReleaseTag" Value="$(MarkmenReleaseTag)" />
   </ItemGroup>
 
   <ItemGroup>

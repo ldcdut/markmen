@@ -21,7 +21,14 @@ public sealed class WorkspaceAndStorageTests : IDisposable
         var store = new SettingsStore(Path.Combine(_temporaryDirectory, "settings.json"));
         var settings = new AppSettings
         {
-            Preferences = new Preferences { Theme = "bad", FontSize = 100, ContentWidth = 10 }
+            LastUpdateCheckAt = new DateTimeOffset(2026, 12, 16, 4, 30, 0, TimeSpan.Zero),
+            Preferences = new Preferences
+            {
+                Theme = "bad",
+                FontSize = 100,
+                ContentWidth = 10,
+                AutoCheckUpdates = false
+            }
         };
 
         await store.SaveAsync(settings);
@@ -30,6 +37,8 @@ public sealed class WorkspaceAndStorageTests : IDisposable
         Assert.Equal(ThemeNames.Github, loaded.Preferences.Theme);
         Assert.Equal(28, loaded.Preferences.FontSize);
         Assert.Equal(520, loaded.Preferences.ContentWidth);
+        Assert.False(loaded.Preferences.AutoCheckUpdates);
+        Assert.Equal(settings.LastUpdateCheckAt, loaded.LastUpdateCheckAt);
     }
 
     [Fact]
@@ -39,7 +48,29 @@ public sealed class WorkspaceAndStorageTests : IDisposable
         await File.WriteAllTextAsync(path, "{not-json");
         var loaded = await new SettingsStore(path).LoadAsync();
         Assert.True(loaded.Preferences.AutoSave);
+        Assert.True(loaded.Preferences.AutoCheckUpdates);
         Assert.Equal(ThemeNames.Github, loaded.Preferences.Theme);
+    }
+
+    [Fact]
+    public async Task OlderSettingsEnableAutomaticUpdateChecksByDefault()
+    {
+        var path = Path.Combine(_temporaryDirectory, "settings.json");
+        await File.WriteAllTextAsync(
+            path,
+            """
+            {
+              "preferences": {
+                "theme": "Github",
+                "fontSize": 16
+              }
+            }
+            """);
+
+        var loaded = await new SettingsStore(path).LoadAsync();
+
+        Assert.True(loaded.Preferences.AutoCheckUpdates);
+        Assert.Null(loaded.LastUpdateCheckAt);
     }
 
     [Fact]

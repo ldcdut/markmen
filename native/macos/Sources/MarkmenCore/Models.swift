@@ -50,6 +50,7 @@ public struct Preferences: Codable, Equatable, Sendable {
     public var followSystem: Bool
     public var sidebarView: SidebarView
     public var showSidebar: Bool
+    public var autoCheckUpdates: Bool
 
     public init(
         autoSave: Bool = true,
@@ -62,7 +63,8 @@ public struct Preferences: Codable, Equatable, Sendable {
         theme: ThemeName = .github,
         followSystem: Bool = false,
         sidebarView: SidebarView = .outline,
-        showSidebar: Bool = true
+        showSidebar: Bool = true,
+        autoCheckUpdates: Bool = true
     ) {
         self.autoSave = autoSave
         self.autoPair = autoPair
@@ -75,6 +77,7 @@ public struct Preferences: Codable, Equatable, Sendable {
         self.followSystem = followSystem
         self.sidebarView = sidebarView
         self.showSidebar = showSidebar
+        self.autoCheckUpdates = autoCheckUpdates
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -89,6 +92,7 @@ public struct Preferences: Codable, Equatable, Sendable {
         case followSystem
         case sidebarView
         case showSidebar
+        case autoCheckUpdates
     }
 
     public init(from decoder: Decoder) throws {
@@ -107,6 +111,10 @@ public struct Preferences: Codable, Equatable, Sendable {
         let rawSidebar = try container.decodeIfPresent(String.self, forKey: .sidebarView)
         sidebarView = SidebarView(rawValue: rawSidebar ?? "") ?? defaults.sidebarView
         showSidebar = try container.decodeIfPresent(Bool.self, forKey: .showSidebar) ?? defaults.showSidebar
+        autoCheckUpdates = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .autoCheckUpdates
+        ) ?? defaults.autoCheckUpdates
     }
 }
 
@@ -115,6 +123,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var recentFolders: [String]
     public var lastFolder: String?
     public var lastFile: String?
+    public var lastUpdateCheckAt: Date?
     public var preferences: Preferences
 
     public init(
@@ -122,12 +131,14 @@ public struct AppSettings: Codable, Equatable, Sendable {
         recentFolders: [String] = [],
         lastFolder: String? = nil,
         lastFile: String? = nil,
+        lastUpdateCheckAt: Date? = nil,
         preferences: Preferences = Preferences()
     ) {
         self.recentFiles = recentFiles
         self.recentFolders = recentFolders
         self.lastFolder = lastFolder
         self.lastFile = lastFile
+        self.lastUpdateCheckAt = lastUpdateCheckAt
         self.preferences = preferences
     }
 
@@ -136,6 +147,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case recentFolders
         case lastFolder
         case lastFile
+        case lastUpdateCheckAt
         case preferences
     }
 
@@ -145,6 +157,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
         recentFolders = try container.decodeIfPresent([String].self, forKey: .recentFolders) ?? []
         lastFolder = try container.decodeIfPresent(String.self, forKey: .lastFolder)
         lastFile = try container.decodeIfPresent(String.self, forKey: .lastFile)
+        lastUpdateCheckAt = try container.decodeIfPresent(
+            Date.self,
+            forKey: .lastUpdateCheckAt
+        )
         preferences = try container.decodeIfPresent(Preferences.self, forKey: .preferences) ?? Preferences()
     }
 }

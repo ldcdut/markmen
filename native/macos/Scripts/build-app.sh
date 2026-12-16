@@ -9,9 +9,18 @@ ICON_SOURCE="$ROOT_DIR/build/icon.png"
 APP_DIR="$MACOS_DIR/build/Markmen.app"
 PROJECT_VERSION="$(node -p "require('$ROOT_DIR/package.json').version")"
 INFO_VERSION="$(plutil -extract CFBundleShortVersionString raw -o - "$MACOS_DIR/Resources/Info.plist")"
+INFO_RELEASE_TAG="$(plutil -extract MarkmenReleaseTag raw -o - "$MACOS_DIR/Resources/Info.plist")"
+BUILD_RELEASE_TAG="${MARKMEN_RELEASE_TAG:-$INFO_RELEASE_TAG}"
 
 if [[ "$INFO_VERSION" != "$PROJECT_VERSION" ]]; then
   echo "error: Info.plist version $INFO_VERSION does not match project version $PROJECT_VERSION" >&2
+  exit 1
+fi
+
+RELEASE_TAG_PREFIX="v${PROJECT_VERSION}-native."
+if [[ "$BUILD_RELEASE_TAG" != "$RELEASE_TAG_PREFIX"* ]] || \
+   [[ ! "${BUILD_RELEASE_TAG#"$RELEASE_TAG_PREFIX"}" =~ ^[1-9][0-9]*$ ]]; then
+  echo "error: release tag $BUILD_RELEASE_TAG must match v${PROJECT_VERSION}-native.N" >&2
   exit 1
 fi
 
@@ -42,6 +51,11 @@ mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources/Renderer"
 cp "$EXECUTABLE" "$APP_DIR/Contents/MacOS/Markmen"
 chmod 755 "$APP_DIR/Contents/MacOS/Markmen"
 cp "$MACOS_DIR/Resources/Info.plist" "$APP_DIR/Contents/Info.plist"
+if [[ "$BUILD_RELEASE_TAG" != "$INFO_RELEASE_TAG" ]]; then
+  /usr/libexec/PlistBuddy \
+    -c "Set :MarkmenReleaseTag $BUILD_RELEASE_TAG" \
+    "$APP_DIR/Contents/Info.plist"
+fi
 printf 'APPL????' > "$APP_DIR/Contents/PkgInfo"
 cp -R "$RENDERER_DIR/." "$APP_DIR/Contents/Resources/Renderer/"
 
@@ -66,6 +80,7 @@ codesign --force --deep --sign - "$APP_DIR" >/dev/null
 codesign --verify --deep --strict "$APP_DIR"
 
 echo "Built $APP_DIR"
+echo "  release:    $BUILD_RELEASE_TAG"
 echo "  executable: $(du -h "$APP_DIR/Contents/MacOS/Markmen" | awk '{print $1}')"
 echo "  renderer:   $(du -sh "$APP_DIR/Contents/Resources/Renderer" | awk '{print $1}')"
 echo "  bundle:     $(du -sh "$APP_DIR" | awk '{print $1}')"

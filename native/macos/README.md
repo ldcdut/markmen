@@ -2,7 +2,8 @@
 
 Native macOS client built with SwiftUI, AppKit, and `WKWebView`.
 
-Current version: `1.0.1`, matching the root Markmen product version.
+Current version: `1.0.1`, matching the root Markmen product version. The
+default native release tag is `v1.0.1-native.5`.
 
 ## Features
 
@@ -14,6 +15,9 @@ Current version: `1.0.1`, matching the root Markmen product version.
 - Outline, recursive file tree, and in-document search/replace.
 - Save, Save As, autosave, session restore, HTML/PDF export, and printing.
 - Local image loading through a restricted `markmen-asset` URL scheme.
+- GitHub Release update checks with a configurable automatic check and a manual
+  “Check for Updates…” menu item. Markmen only opens the official `.dmg`
+  download and never installs an update automatically.
 
 ## Requirements
 
@@ -30,6 +34,7 @@ npm run build:native:renderer
 cd native/macos
 swift test
 ./Scripts/build-app.sh
+./Scripts/package-dmg.sh
 open build/Markmen.app
 ```
 
@@ -37,6 +42,17 @@ open build/Markmen.app
 `Markmen.app/Contents/Resources/Renderer`, builds the release executable,
 generates the application icon from `build/icon.png`, validates `Info.plist`,
 and ad-hoc signs the result.
+
+`Scripts/package-dmg.sh` packages the built arm64 app and an `Applications`
+link into `dist/Markmen-1.0.1-native-macos-arm64.dmg`.
+
+To stamp another native release tag into the app bundle:
+
+```bash
+MARKMEN_RELEASE_TAG=v1.0.1-native.5 ./Scripts/build-app.sh
+```
+
+The override must match `v<package version>-native.N`.
 
 For development, `MARKMEN_RENDERER_DIR=/path/to/native/shared/editor/dist
 swift run Markmen` can point the app at a renderer directory without rebuilding

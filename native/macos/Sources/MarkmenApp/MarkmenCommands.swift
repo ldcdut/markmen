@@ -58,6 +58,13 @@ struct MarkmenCommands: Commands {
             .keyboardShortcut(",", modifiers: .command)
         }
 
+        CommandGroup(after: .appInfo) {
+            Button(model.isCheckingForUpdates ? "正在检查更新…" : "检查更新…") {
+                model.checkForUpdates(manual: true)
+            }
+            .disabled(model.isCheckingForUpdates)
+        }
+
         CommandMenu("格式") {
             Button("加粗") {
                 model.sendFormat("bold")

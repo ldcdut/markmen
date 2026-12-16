@@ -96,6 +96,27 @@ API，因此 Windows 原生应用不能在 macOS 或 Linux 上得到受支持的
 协议发生不兼容变化时，需要同时更新 Swift、C# 宿主、Renderer 类型和
 `native/shared/protocol/README.md`，并提高 `protocolVersion`。
 
+## 更新检查与发布
+
+原生客户端通过 GitHub Releases API 检查同一仓库中的原生预览版本；API 返回
+`403` 或 `429`（例如共享出口 IP 触发匿名限流）时，自动回退到公开的
+GitHub Releases Atom 订阅源：
+
+- 版本标签格式为 `vMAJOR.MINOR.PATCH-native.N`，`N` 按数值比较。
+- 只接受非 draft、包含当前平台安装包且下载地址属于
+  `github.com/ldcdut/markmen/releases/download/` 的发布。
+- 启动后最多每 24 小时检查一次，自动检查可关闭；手动入口位于应用或帮助菜单。
+- 发现新版本后只显示版本与 Release 说明，并由用户主动打开 `.dmg` 或 `.zip`
+  下载地址。客户端不会自动下载、安装或覆盖应用。
+- 当前构建的发布标签分别固化在 macOS `MarkmenReleaseTag` 与 Windows
+  程序集元数据中；更新发布标签时需要同步更新两端默认值。
+
+原生预发布由标签触发：将 `v*-native.*` 标签推送到 `main` 所指向的提交后，
+`Native release` 工作流会构建 macOS arm64 DMG 与 Windows x64 ZIP，生成
+`SHA256SUMS.txt`，并发布为 GitHub prerelease。可在
+`docs/releases/<tag>.md` 提供该版本的发布说明；没有对应文件时使用 GitHub
+自动生成的说明。
+
 ## MVP 范围与限制
 
 原生客户端 MVP 覆盖本地 Markdown 阅读与编辑、文件/文件夹打开、多标签、
@@ -103,12 +124,12 @@ API，因此 Windows 原生应用不能在 macOS 或 Linux 上得到受支持的
 以下内容不在当前 MVP 内：
 
 - 云端同步、账户体系、协作或遥测。
-- 自动更新和正式代码签名/公证。
+- 自动下载安装更新、正式代码签名/公证。
 - Linux 原生客户端。
 - 与 Electron 版本 100% 一致的插件或扩展能力。
 
-在两端完成功能对齐前，Electron `v1.x` 仍是默认发布版本；原生客户端构建不会
-自动发布 Release 或部署到任何外部服务。
+在两端完成功能对齐前，Electron `v1.x` 仍是默认稳定发布版本；原生客户端
+只在推送原生版本标签时发布预发布包，不会部署到任何生产服务。
 
 ## 持续集成
 
@@ -124,5 +145,6 @@ API，因此 Windows 原生应用不能在 macOS 或 Linux 上得到受支持的
   `dist/` 内容作为 Actions artifact；同时检查 ZIP 未包含 .NET 或
   Windows App Runtime，并保留运行时引导组件。
 
-工作流只有 `contents: read` 权限，不创建 Release、不上传 NuGet/npm 包，也不会
-触发生产环境部署。
+日常 CI 工作流只有 `contents: read` 权限、不创建 Release；独立的
+`native-release.yml` 仅在原生版本标签推送时获得创建 GitHub Release 所需的
+`contents: write` 权限。两条工作流都不上传 NuGet/npm 包，也不会触发生产环境部署。

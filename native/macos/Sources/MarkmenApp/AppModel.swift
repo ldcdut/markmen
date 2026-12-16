@@ -21,6 +21,7 @@ final class AppModel: NSObject, ObservableObject {
     @Published private(set) var selectionLinkHref: String?
     @Published private(set) var rendererReady = false
     @Published private(set) var systemDark = false
+    @Published private(set) var isCheckingForUpdates = false
     @Published var errorMessage: String?
     @Published var infoMessage: String?
     @Published var searchQuery = "" {
@@ -37,6 +38,7 @@ final class AppModel: NSObject, ObservableObject {
     let web: DocumentWebController
     let settingsStore: SettingsStore
 
+    private let updateService: UpdateService
     private var autoSaveTasks: [String: Task<Void, Never>] = [:]
     private var folderLoadTask: Task<Void, Never>?
     private var folderLoadToken: UUID?
@@ -45,8 +47,10 @@ final class AppModel: NSObject, ObservableObject {
     private var pendingHTMLExport: (requestID: String, destination: URL)?
     private var lastContextLink: String?
     private var launchArgumentsProcessed = false
+    private var launchUpdateCheckScheduled = false
     private var smokeTestStarted = false
     private var suppressSearchDidSet = false
+    private var lastUpdateCheckAt: Date?
     private weak var window: NSWindow?
 
     override init() {
@@ -59,6 +63,7 @@ final class AppModel: NSObject, ObservableObject {
         )
         self.settingsStore = store
         self.web = DocumentWebController()
+        self.updateService = UpdateService()
         self.preferences = loaded.preferences
         self.sidebarView = loaded.preferences.sidebarView
         self.showSidebar = loaded.preferences.showSidebar
@@ -67,6 +72,7 @@ final class AppModel: NSObject, ObservableObject {
         self.recentFiles = loaded.recentFiles
         self.recentFolders = loaded.recentFolders
         self.folderPath = nil
+        self.lastUpdateCheckAt = loaded.lastUpdateCheckAt
         super.init()
 
         web.onMessage = { [weak self] message in
@@ -111,6 +117,20 @@ final class AppModel: NSObject, ObservableObject {
         activeTab.isDirty
     }
 
+    var currentReleaseTag: String {
+        let environment = ProcessInfo.processInfo.environment
+        if let override = environment["MARKMEN_RELEASE_TAG_OVERRIDE"],
+           MarkmenReleaseVersion(override) != nil {
+            return override
+        }
+        if let tag = Bundle.main.object(
+            forInfoDictionaryKey: "MarkmenReleaseTag"
+        ) as? String, MarkmenReleaseVersion(tag) != nil {
+            return tag
+        }
+        return "v1.0.1-native.5"
+    }
+
     func attach(window: NSWindow) {
         self.window = window
         window.setFrameAutosaveName("MarkmenMainWindow")
@@ -148,6 +168,196 @@ final class AppModel: NSObject, ObservableObject {
                 _ = openFile(url.path, addRecent: true, silent: true)
             }
         }
+    }
+
+    // MARK: - Updates
+
+    func checkForUpdatesOnLaunchIfNeeded() {
+        guard !launchUpdateCheckScheduled else { return }
+        launchUpdateCheckScheduled = true
+        guard preferences.autoCheckUpdates, !isCheckingForUpdates else { return }
+        if let lastUpdateCheckAt {
+            let elapsed = Date().timeIntervalSince(lastUpdateCheckAt)
+            if elapsed >= 0, elapsed < 24 * 60 * 60 {
+                return
+            }
+        }
+
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard !Task.isCancelled, let self, self.preferences.autoCheckUpdates else {
+                return
+            }
+            self.checkForUpdates(manual: false)
+        }
+    }
+
+    func checkForUpdates(manual: Bool) {
+        guard !isCheckingForUpdates else { return }
+        if !manual {
+            guard preferences.autoCheckUpdates else { return }
+            if let lastUpdateCheckAt {
+                let elapsed = Date().timeIntervalSince(lastUpdateCheckAt)
+                if elapsed >= 0, elapsed < 24 * 60 * 60 {
+                    return
+                }
+            }
+        }
+
+        isCheckingForUpdates = true
+        let currentVersion = currentReleaseTag
+        let service = updateService
+        Task { @MainActor [weak self] in
+            do {
+                let outcome = try await service.checkForUpdates(
+                    currentVersion: currentVersion
+                )
+                guard let self else { return }
+                self.lastUpdateCheckAt = Date()
+                self.scheduleSettingsSave()
+                self.isCheckingForUpdates = false
+                if !manual, !self.preferences.autoCheckUpdates {
+                    return
+                }
+                self.handleUpdateOutcome(outcome, manual: manual)
+            } catch {
+                guard let self else { return }
+                self.isCheckingForUpdates = false
+                if manual {
+                    self.showUpdateCheckError(error)
+                }
+            }
+        }
+    }
+
+    private func handleUpdateOutcome(
+        _ outcome: UpdateCheckOutcome,
+        manual: Bool
+    ) {
+        switch outcome {
+        case .available(let release):
+            showAvailableUpdate(release)
+        case .upToDate(let currentVersion):
+            guard manual else { return }
+            let alert = makeUpdateAlert(
+                title: "检查更新",
+                message: "当前已是最新版本（\(currentVersion)）。"
+            )
+            alert.runModal()
+        case .noCompatibleRelease(let currentVersion):
+            guard manual else { return }
+            let alert = makeUpdateAlert(
+                title: "检查更新",
+                message: "暂未找到适用于 macOS Apple Silicon 的更新。\n\n当前版本：\(currentVersion)"
+            )
+            alert.addButton(withTitle: "打开 Releases")
+            alert.addButton(withTitle: "好")
+            if alert.runModal() == .alertFirstButtonReturn,
+               let releasesURL = URL(
+                string: "https://github.com/ldcdut/markmen/releases"
+               ) {
+                NSWorkspace.shared.open(releasesURL)
+            }
+        }
+    }
+
+    private func showAvailableUpdate(_ release: UpdateRelease) {
+        var lines = [
+            "当前版本：\(currentReleaseTag)",
+            "最新版本：\(release.tagName)"
+        ]
+        let notes = formattedReleaseNotes(release.notes)
+        if !notes.isEmpty {
+            lines.append("")
+            lines.append(notes)
+        }
+        lines.append("")
+        lines.append("点击“下载更新”将打开 GitHub 上的 macOS 安装包下载页面。")
+
+        let alert = makeUpdateAlert(
+            title: "发现新版本 \(release.tagName)",
+            message: lines.joined(separator: "\n")
+        )
+        alert.addButton(withTitle: "下载更新")
+        alert.addButton(withTitle: "稍后")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        if NSWorkspace.shared.open(release.downloadURL) {
+            showInfo("已在浏览器中打开更新下载页面")
+        } else {
+            showError("无法打开更新下载页面，请访问 GitHub Releases 手动下载。")
+        }
+    }
+
+    private func showUpdateCheckError(_ error: Error) {
+        let alert = makeUpdateAlert(
+            title: "检查更新失败",
+            message: updateErrorMessage(error)
+        )
+        alert.runModal()
+    }
+
+    private func makeUpdateAlert(title: String, message: String) -> NSAlert {
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = title
+        alert.informativeText = message
+        return alert
+    }
+
+    private func formattedReleaseNotes(_ rawNotes: String) -> String {
+        let normalized = rawNotes
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalized.isEmpty else { return "" }
+
+        let cleaned = normalized
+            .components(separatedBy: "\n")
+            .map { line in
+                line
+                    .replacingOccurrences(
+                        of: #"^#{1,6}\s+"#,
+                        with: "",
+                        options: .regularExpression
+                    )
+                    .replacingOccurrences(
+                        of: #"^\s*[-*]\s+\[[ xX]\]\s+"#,
+                        with: "• ",
+                        options: .regularExpression
+                    )
+                    .replacingOccurrences(
+                        of: #"^\s*[-*]\s+"#,
+                        with: "• ",
+                        options: .regularExpression
+                    )
+                    .trimmingCharacters(in: .whitespaces)
+            }
+            .filter { !$0.isEmpty }
+            .prefix(10)
+            .joined(separator: "\n")
+        guard cleaned.count > 600 else { return cleaned }
+        return String(cleaned.prefix(600)) + "…"
+    }
+
+    private func updateErrorMessage(_ error: Error) -> String {
+        if let updateError = error as? UpdateCheckError {
+            switch updateError {
+            case .invalidCurrentVersion:
+                return "当前版本信息无效，无法检查更新。"
+            case .unexpectedStatus(let status) where status == 403 || status == 429:
+                return "GitHub 暂时限制了更新请求，请稍后再试。"
+            case .unexpectedStatus(let status) where status >= 500:
+                return "GitHub 服务暂时不可用，请稍后再试。"
+            case .unexpectedStatus:
+                return "GitHub 返回了异常响应，请稍后再试。"
+            case .malformedResponse:
+                return "GitHub 返回了无法识别的更新信息。"
+            }
+        }
+        if error is URLError {
+            return "无法连接到 GitHub，请检查网络后重试。"
+        }
+        return "检查更新失败，请稍后重试。"
     }
 
     func handleDroppedURLs(_ urls: [URL]) {
@@ -1114,6 +1324,7 @@ final class AppModel: NSObject, ObservableObject {
                 activeTabID: activeTabID,
                 tabs: tabs
             ),
+            lastUpdateCheckAt: lastUpdateCheckAt,
             preferences: preferences
         )
         do {

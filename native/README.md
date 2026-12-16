@@ -6,6 +6,8 @@ while sharing the Markdown document surface:
 - `native/macos`: SwiftUI + AppKit shell with a `WKWebView` document view.
 - `native/windows`: C# + WinUI 3 shell with a WebView2 document view.
 - `native/shared/editor`: React/Tiptap document renderer and native bridge.
+- `native/macos` and `native/windows` both provide GitHub Release update
+  notifications without automatic installation.
 
 The Electron application in the repository root remains the reference release
 until both native clients reach feature parity.

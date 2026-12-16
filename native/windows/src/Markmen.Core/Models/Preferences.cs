@@ -7,6 +7,7 @@ public sealed class Preferences
     public bool SmartQuotes { get; set; }
     public bool SpellCheck { get; set; } = true;
     public bool RestoreSession { get; set; } = true;
+    public bool AutoCheckUpdates { get; set; } = true;
     public double FontSize { get; set; } = 16;
     public double ContentWidth { get; set; } = 860;
     public string Theme { get; set; } = ThemeNames.Github;
@@ -21,6 +22,7 @@ public sealed class Preferences
         SmartQuotes = SmartQuotes,
         SpellCheck = SpellCheck,
         RestoreSession = RestoreSession,
+        AutoCheckUpdates = AutoCheckUpdates,
         FontSize = FontSize,
         ContentWidth = ContentWidth,
         Theme = Theme,

@@ -42,6 +42,7 @@ public sealed partial class MainWindow
         var smartQuotesSwitch = new ToggleSwitch { IsOn = current.SmartQuotes };
         var spellCheckSwitch = new ToggleSwitch { IsOn = current.SpellCheck };
         var restoreSessionSwitch = new ToggleSwitch { IsOn = current.RestoreSession };
+        var autoCheckUpdatesSwitch = new ToggleSwitch { IsOn = current.AutoCheckUpdates };
         var followSystemSwitch = new ToggleSwitch { IsOn = current.FollowSystem };
 
         var panel = new StackPanel { Spacing = 12 };
@@ -53,6 +54,8 @@ public sealed partial class MainWindow
         panel.Children.Add(CreateSwitchField("智能引号", smartQuotesSwitch));
         panel.Children.Add(CreateSwitchField("拼写检查", spellCheckSwitch));
         panel.Children.Add(CreateSwitchField("恢复上次会话", restoreSessionSwitch));
+        panel.Children.Add(
+            CreateSwitchField("自动检查更新（每 24 小时最多一次）", autoCheckUpdatesSwitch));
         panel.Children.Add(CreateSwitchField("跟随系统切换深色主题", followSystemSwitch));
 
         var dialog = new ContentDialog
@@ -70,7 +73,7 @@ public sealed partial class MainWindow
             DefaultButton = ContentDialogButton.Primary
         };
 
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        if (await ShowDialogSerializedAsync(dialog) != ContentDialogResult.Primary)
         {
             return;
         }
@@ -88,6 +91,7 @@ public sealed partial class MainWindow
         preferences.SmartQuotes = smartQuotesSwitch.IsOn;
         preferences.SpellCheck = spellCheckSwitch.IsOn;
         preferences.RestoreSession = restoreSessionSwitch.IsOn;
+        preferences.AutoCheckUpdates = autoCheckUpdatesSwitch.IsOn;
         preferences.FollowSystem = followSystemSwitch.IsOn;
         preferences.Normalize();
 

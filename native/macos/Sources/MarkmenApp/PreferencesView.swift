@@ -53,6 +53,16 @@ struct PreferencesView: View {
                     Toggle("显示侧边栏", isOn: preferenceBinding(\.showSidebar))
                 }
 
+                PreferenceSection(title: "更新") {
+                    Toggle(
+                        "自动检查更新",
+                        isOn: preferenceBinding(\.autoCheckUpdates)
+                    )
+                    Text("每 24 小时访问一次 GitHub Releases。仅提示新版本，不会自动下载或安装。")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
+
                 HStack {
                     Spacer()
                     Button("恢复默认设置") {

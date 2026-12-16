@@ -1,0 +1,242 @@
+name: Native release
+
+on:
+  push:
+    tags:
+      - "v*-native.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  macos:
+    name: macOS native package
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate release tag
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)-native\.([1-9][0-9]*)$ ]]; then
+            echo "error: invalid native release tag: $tag" >&2
+            exit 1
+          fi
+          version="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
+          package_version="$(node -p "require('./package.json').version")"
+          if [[ "$version" != "$package_version" ]]; then
+            echo "error: tag version $version does not match package.json version $package_version" >&2
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Build and test
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build:native:renderer
+          cd native/macos
+          swift test
+
+      - name: Build macOS package
+        working-directory: native/macos
+        env:
+          MARKMEN_RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          ./Scripts/build-app.sh
+          ./Scripts/package-dmg.sh
+
+      - name: Verify macOS package
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          version="${version%%-native.*}"
+          app="native/macos/build/Markmen.app"
+          dmg="native/macos/dist/Markmen-${version}-native-macos-arm64.dmg"
+          embedded_tag="$(plutil -extract MarkmenReleaseTag raw -o - "$app/Contents/Info.plist")"
+          if [[ "$embedded_tag" != "$tag" ]]; then
+            echo "error: app release tag $embedded_tag does not match $tag" >&2
+            exit 1
+          fi
+          codesign --verify --deep --strict "$app"
+          hdiutil verify "$dmg" >/dev/null
+          test "$(lipo -archs "$app/Contents/MacOS/Markmen")" = "arm64"
+
+      - name: Upload macOS package
+        uses: actions/upload-artifact@v4
+        with:
+          name: markmen-macos-release
+          path: native/macos/dist/*.dmg
+          if-no-files-found: error
+
+  windows:
+    name: Windows native package
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate release tag
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v(?<version>\d+\.\d+\.\d+)-native\.[1-9]\d*$') {
+              throw "Invalid native release tag: $tag"
+          }
+          $version = $Matches.version
+          $packageVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($version -ne $packageVersion) {
+              throw "Tag version $version does not match package.json version $packageVersion."
+          }
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build shared renderer
+        shell: pwsh
+        run: |
+          npm ci
+          npm run typecheck:native:renderer
+          npm run build:native:renderer
+
+      - name: Test .NET core
+        shell: pwsh
+        run: dotnet test native/windows/tests/Markmen.Core.Tests/Markmen.Core.Tests.csproj --configuration Release
+
+      - name: Build and package Windows app
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v(?<version>\d+\.\d+\.\d+)-native\.[1-9]\d*$') {
+              throw "Invalid native release tag: $tag"
+          }
+          ./native/windows/build.ps1 -Version $Matches.version -ReleaseTag $tag -SkipRendererBuild
+
+      - name: Verify Windows package
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v(?<version>\d+\.\d+\.\d+)-native\.[1-9]\d*$') {
+              throw "Invalid native release tag: $tag"
+          }
+          $version = $Matches.version
+          $root = "native/windows/dist/Markmen"
+          $runtimeConfig = Get-Content "$root/Markmen.runtimeconfig.json" -Raw | ConvertFrom-Json
+          if ($null -ne $runtimeConfig.runtimeOptions.includedFrameworks) {
+              throw "The portable package must not include the .NET runtime."
+          }
+          if (@($runtimeConfig.runtimeOptions.frameworks).Count -eq 0) {
+              throw "The portable package must declare its required .NET framework."
+          }
+          if ((Test-Path "$root/coreclr.dll") -or
+              (Test-Path "$root/Microsoft.ui.xaml.dll") -or
+              (Test-Path "$root/onnxruntime.dll") -or
+              (Test-Path "$root/DirectML.dll")) {
+              throw "The portable package contains an unexpected runtime component."
+          }
+          if (-not (Test-Path "$root/Microsoft.WindowsAppRuntime.Bootstrap.dll")) {
+              throw "The Windows App Runtime bootstrap DLL is missing."
+          }
+          if (-not (Test-Path "native/windows/dist/Markmen-$version-native-win-x64.zip")) {
+              throw "The Windows native archive was not created."
+          }
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: markmen-windows-release
+          path: native/windows/dist/*-native-win-x64.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    needs:
+      - macos
+      - windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Verify package names
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          version="${version%%-native.*}"
+          test -f "release-assets/Markmen-${version}-native-macos-arm64.dmg"
+          test -f "release-assets/Markmen-${version}-native-win-x64.zip"
+
+      - name: Generate checksums
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          version="${version%%-native.*}"
+          cd release-assets
+          sha256sum \
+            "Markmen-${version}-native-macos-arm64.dmg" \
+            "Markmen-${version}-native-win-x64.zip" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          version="${version%%-native.*}"
+          notes_file="docs/releases/${tag}.md"
+          args=(
+            "release-assets/Markmen-${version}-native-macos-arm64.dmg"
+            "release-assets/Markmen-${version}-native-win-x64.zip"
+            "release-assets/SHA256SUMS.txt"
+            --title "Markmen ${tag}"
+            --prerelease
+            --verify-tag
+          )
+          if [[ -f "$notes_file" ]]; then
+            args+=(--notes-file "$notes_file")
+          else
+            args+=(--generate-notes)
+          fi
+          gh release create "$tag" "${args[@]}"

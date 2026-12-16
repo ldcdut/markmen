@@ -267,7 +267,7 @@ public sealed partial class MainWindow
             CloseButtonText = "取消",
             DefaultButton = ContentDialogButton.Primary
         };
-        var result = await dialog.ShowAsync();
+        var result = await ShowDialogSerializedAsync(dialog);
         return result switch
         {
             ContentDialogResult.Primary => string.IsNullOrWhiteSpace(tab.Path)
@@ -333,7 +333,7 @@ public sealed partial class MainWindow
             CloseButtonText = "取消",
             DefaultButton = ContentDialogButton.Primary
         };
-        var result = await dialog.ShowAsync();
+        var result = await ShowDialogSerializedAsync(dialog);
         if (result == ContentDialogResult.None)
         {
             RescheduleAutoSaves();

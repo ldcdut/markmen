@@ -153,7 +153,7 @@ public sealed partial class MainWindow
             DefaultButton = ContentDialogButton.Primary
         };
 
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        if (await ShowDialogSerializedAsync(dialog) == ContentDialogResult.Primary)
         {
             try
             {
