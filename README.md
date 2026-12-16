@@ -2,7 +2,7 @@
   <img src="build/icon.png" width="120" alt="Markmen icon">
 </p>
 
-# Markmen
+<h1 align="center">Markmen</h1>
 
 <p align="center">
   <strong>把 Markdown 读成一件舒服的事。</strong><br>
