@@ -117,9 +117,9 @@ const FORMAT_ACTIONS = new Set<FormatCommand>([
   "clearFormat"
 ]);
 
-const welcomeMarkdown = `# 欢迎使用 Markmen
+const welcomeMarkdown = `# 欢迎使用 Inkfinch
 
-Markmen 是一款专注、安静、完全本地的 Markdown 阅读器。
+Inkfinch（墨雀）是一款专注、安静、完全本地的 Markdown 阅读器。
 
 ## 开始写作
 
@@ -129,7 +129,7 @@ Markmen 是一款专注、安静、完全本地的 Markdown 阅读器。
 - 文件与图片始终留在本机
 - 支持表格、任务列表、代码块与数学公式
 
-> 你的文字属于你。Markmen 没有账户，没有订阅，也没有云同步依赖。
+> 你的文字属于你。Inkfinch 没有账户，没有订阅，也没有云同步依赖。
 
 ## 常用语法
 
@@ -147,7 +147,7 @@ console.log(editor);
 | 保存 | ⌘ S | 保存到磁盘 |
 | 查找 | ⌘ F | 搜索当前文档 |
 
-- [x] 打开 Markmen
+- [x] 打开 Inkfinch
 - [ ] 写下第一段文字
 - [ ] 导出为 PDF
 
@@ -238,7 +238,7 @@ export default function App() {
   } | null>(null);
   const executeRef = useRef<(command: AppCommand) => void>(() => undefined);
 
-  const api = window.markmen;
+  const api = window.inkfinch;
   const activeTab = tabs.find((tab) => tab.id === activeId) || tabs[0];
   const effectiveTheme: ThemeName = resolveTheme(preferences.theme, preferences.followSystem, systemDark);
   const dark = effectiveTheme === "Night";
@@ -434,7 +434,7 @@ export default function App() {
     if (!activeTab) return;
     const dirty = activeTab.content !== activeTab.savedContent;
     api?.setDocumentEdited(dirty);
-    void api?.setWindowTitle(`${activeTab.name}${dirty ? " — 已编辑" : ""} · Markmen`);
+    void api?.setWindowTitle(`${activeTab.name}${dirty ? " — 已编辑" : ""} · Inkfinch`);
   }, [activeTab?.name, activeTab?.content, activeTab?.savedContent]);
 
   useEffect(() => {
@@ -1031,7 +1031,7 @@ export default function App() {
         setPreferencesOpen(true);
         break;
       case "about":
-        showToast("Markmen 1.0 · 本地优先的 Markdown 阅读器", "info");
+        showToast("Inkfinch 1.1 · 本地优先的 Markdown 阅读器", "info");
         break;
     }
   }
@@ -1116,7 +1116,7 @@ export default function App() {
   }
 
   function resolveLocalImagePath(src: string, documentPath: string | null): string | null {
-    if (/^markmen-asset:/i.test(src)) {
+    if (/^inkfinch-asset:/i.test(src)) {
       try {
         return new URL(src).searchParams.get("path");
       } catch {
@@ -1628,7 +1628,7 @@ export default function App() {
           ) : blocked ? (
             <div className="boot-error">
               <div className="brand-mark large">L</div>
-              <h1>无法启动 Markmen</h1>
+              <h1>无法启动 Inkfinch</h1>
               <p>{bootError}</p>
               <button type="button" className="primary-button" onClick={() => window.location.reload()}>重新尝试</button>
             </div>
@@ -1762,8 +1762,8 @@ function CloseDialog({
 function LaunchScreen() {
   return (
     <div className="launch-screen">
-      <div className="brand-mark large">L</div>
-      <div className="launch-wordmark">Markmen</div>
+      <div className="brand-mark large">I</div>
+      <div className="launch-wordmark">Inkfinch</div>
       <div className="launch-pulse" />
     </div>
   );

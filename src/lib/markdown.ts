@@ -166,14 +166,14 @@ function extractMathPlaceholders(html: string): {
 } {
   const placeholders: Array<{ token: string; latex: string; display: boolean; block: boolean }> = [];
   let nextHtml = html.replace(MATH_BLOCK_PATTERN, (_match, latex: string) => {
-    const token = `\uE000MARKMEN_MATH_${placeholders.length}\uE001`;
+    const token = `\uE000INKFINCH_MATH_${placeholders.length}\uE001`;
     placeholders.push({ token, latex: unescapeHtml(latex), display: true, block: true });
     return token;
   });
   nextHtml = nextHtml.replace(INLINE_MATH_PATTERN, (match, attributes: string) => {
     const latex = /\bdata-latex="([^"]*)"/.exec(attributes)?.[1];
     if (latex === undefined) return match;
-    const token = `\uE000MARKMEN_MATH_${placeholders.length}\uE001`;
+    const token = `\uE000INKFINCH_MATH_${placeholders.length}\uE001`;
     placeholders.push({
       token,
       latex: unescapeHtml(latex),
@@ -539,7 +539,7 @@ async function renderMermaidSvgBlocks(
     const block = blocks[index];
     try {
       const { svg } = await mermaid.render(
-        `markmen-mermaid-export-${Date.now()}-${Math.random().toString(36).slice(2)}-${index}`,
+        `inkfinch-mermaid-export-${Date.now()}-${Math.random().toString(36).slice(2)}-${index}`,
         block.code
       );
       rendered.push({ block, svg });
@@ -583,7 +583,7 @@ export async function renderMarkdownDocumentAsync(markdown: string, dark: boolea
   const rendered = await renderMermaidSvgBlocks(markdown, dark);
   if (!rendered.length) return renderMarkdownDocument(markdown);
   const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
-  const tokenPrefix = `\uE000MARKMEN_MERMAID_${Math.random().toString(36).slice(2, 8)}_`;
+  const tokenPrefix = `\uE000INKFINCH_MERMAID_${Math.random().toString(36).slice(2, 8)}_`;
   const replacements = new Map<string, string>();
   const byStart = new Map(rendered.map((entry) => [entry.block.startLine, entry]));
   const output: string[] = [];

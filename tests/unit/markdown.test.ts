@@ -10,7 +10,7 @@ import {
 
 describe("markdown rendering", () => {
   it("renders GitHub-flavored tables", () => {
-    const html = markdownToHtml("| Name | State |\n| --- | --- |\n| Markmen | local |");
+    const html = markdownToHtml("| Name | State |\n| --- | --- |\n| Inkfinch | local |");
     expect(html).toContain("<table>");
     expect(html).toContain("<th>Name</th>");
     expect(html).toContain("<td>local</td>");

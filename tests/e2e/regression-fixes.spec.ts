@@ -18,9 +18,9 @@ async function installMock(page: Page, options: MockOptions) {
       openPaths: null,
       beforeClose: null
     };
-    (window as unknown as { __markmenState: typeof state }).__markmenState = state;
+    (window as unknown as { __inkfinchState: typeof state }).__inkfinchState = state;
     const noopSubscription = () => () => undefined;
-    Object.defineProperty(window, "markmen", {
+    Object.defineProperty(window, "inkfinch", {
       configurable: true,
       value: {
         platform: "darwin",
@@ -67,7 +67,7 @@ async function installMock(page: Page, options: MockOptions) {
         revealPath: async () => ({ ok: true }),
         showSaveDialog: async (dialogOptions: { defaultPath?: string }) => {
           state.saveDialogs.push(dialogOptions);
-          return state.nextSavePath || dialogOptions.defaultPath || "/tmp/markmen-export.md";
+          return state.nextSavePath || dialogOptions.defaultPath || "/tmp/inkfinch-export.md";
         },
         exportDocument: async (payload: unknown) => {
           state.exported.push(payload);
@@ -141,11 +141,11 @@ test("keeps source mode content raw and does not mark table documents dirty on o
   await page.keyboard.press("Control+s");
 
   await expect.poll(async () => page.evaluate(() => {
-    const state = (window as unknown as { __markmenState: { written: Array<{ path: string; content: string }> } }).__markmenState;
+    const state = (window as unknown as { __inkfinchState: { written: Array<{ path: string; content: string }> } }).__inkfinchState;
     return state.written.length;
   })).toBe(1);
   const written = await page.evaluate(() => {
-    const state = (window as unknown as { __markmenState: { written: Array<{ path: string; content: string }> } }).__markmenState;
+    const state = (window as unknown as { __inkfinchState: { written: Array<{ path: string; content: string }> } }).__inkfinchState;
     return state.written[0];
   });
   expect(written.path).toBe("/tmp/demo.md");
@@ -182,11 +182,11 @@ test("closes a background dirty tab by saving its own content and respects cance
   await tabA.locator(".tab-close").click();
   await page.getByRole("button", { name: "保存", exact: true }).click();
   await expect.poll(async () => page.evaluate(() => {
-    const state = (window as unknown as { __markmenState: { written: unknown[] } }).__markmenState;
+    const state = (window as unknown as { __inkfinchState: { written: unknown[] } }).__inkfinchState;
     return state.written.length;
   })).toBe(1);
   const written = await page.evaluate(() => {
-    const state = (window as unknown as { __markmenState: { written: Array<{ path: string; content: string }> } }).__markmenState;
+    const state = (window as unknown as { __inkfinchState: { written: Array<{ path: string; content: string }> } }).__inkfinchState;
     return state.written[0];
   });
   expect(written.path).toBe("/tmp/a.md");
@@ -207,7 +207,7 @@ test("close all resets tabs without closing the window or discarding untitled ta
   await page.getByRole("button", { name: "不保存", exact: true }).click();
   await expect(page.locator(".document-tab")).toHaveCount(1);
   const confirmCalls = await page.evaluate(() => {
-    const state = (window as unknown as { __markmenState: { confirmClose: boolean[] } }).__markmenState;
+    const state = (window as unknown as { __inkfinchState: { confirmClose: boolean[] } }).__inkfinchState;
     return state.confirmClose;
   });
   expect(confirmCalls).toEqual([]);
@@ -262,24 +262,24 @@ test("renders math, Mermaid and local images and exports self-contained themed H
   await expect(page.locator(".mermaid-diagram svg")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator("img.document-image")).toHaveAttribute(
     "src",
-    /^markmen-asset:\/\/local\/\?path=/
+    /^inkfinch-asset:\/\/local\/\?path=/
   );
 
   await page.evaluate(() => {
-    const state = (window as unknown as { __markmenState: { nextSavePath: string | null } }).__markmenState;
+    const state = (window as unknown as { __inkfinchState: { nextSavePath: string | null } }).__inkfinchState;
     state.nextSavePath = "/tmp/export.html";
-    const menu = (window as unknown as { __markmenState: { menu: ((payload: { action: string }) => void) | null } }).__markmenState.menu;
+    const menu = (window as unknown as { __inkfinchState: { menu: ((payload: { action: string }) => void) | null } }).__inkfinchState.menu;
     menu?.({ action: "export" });
   });
   await page.getByRole("button", { name: /HTML/ }).click();
   await page.getByRole("button", { name: "导出", exact: true }).click();
 
   await expect.poll(async () => page.evaluate(() => {
-    const state = (window as unknown as { __markmenState: { exported: unknown[] } }).__markmenState;
+    const state = (window as unknown as { __inkfinchState: { exported: unknown[] } }).__inkfinchState;
     return state.exported.length;
   })).toBe(1);
   const exported = await page.evaluate(() => {
-    const state = (window as unknown as { __markmenState: { exported: Array<{ content: string }> } }).__markmenState;
+    const state = (window as unknown as { __inkfinchState: { exported: Array<{ content: string }> } }).__inkfinchState;
     return state.exported[0].content;
   });
   expect(exported).toContain('class="katex"');

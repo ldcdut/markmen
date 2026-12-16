@@ -209,7 +209,7 @@ function resolveImageSource(
   resolveAssetUrl: (absolutePath: string) => string
 ): string {
   if (!src) return src;
-  if (/^(?:https?:|data:|blob:|markmen-asset:)/i.test(src)) return src;
+  if (/^(?:https?:|data:|blob:|inkfinch-asset:)/i.test(src)) return src;
   if (/^file:\/\//i.test(src)) {
     const filePath = fileUrlToPath(src);
     return filePath ? resolveAssetUrl(filePath) : src;

@@ -69,8 +69,8 @@ jobs:
       - name: Upload macOS app
         uses: actions/upload-artifact@v4
         with:
-          name: markmen-macos-native
-          path: native/macos/build/Markmen.app
+          name: inkfinch-macos-native
+          path: native/macos/build/Inkfinch.app
           if-no-files-found: error
 
   windows-native:
@@ -104,11 +104,11 @@ jobs:
 
       - name: Test .NET core
         shell: pwsh
-        run: dotnet test native/windows/tests/Markmen.Core.Tests/Markmen.Core.Tests.csproj --configuration Release
+        run: dotnet test native/windows/tests/Inkfinch.Core.Tests/Inkfinch.Core.Tests.csproj --configuration Release
 
       - name: Build WinUI app
         shell: pwsh
-        run: dotnet build native/windows/src/Markmen.App/Markmen.App.csproj --configuration Release -p:Platform=x64
+        run: dotnet build native/windows/src/Inkfinch.App/Inkfinch.App.csproj --configuration Release -p:Platform=x64
 
       - name: Package Windows portable build
         shell: pwsh
@@ -117,8 +117,8 @@ jobs:
       - name: Verify framework-dependent Windows package
         shell: pwsh
         run: |
-          $root = "native/windows/dist/Markmen"
-          $runtimeConfig = Get-Content "$root/Markmen.runtimeconfig.json" -Raw | ConvertFrom-Json
+          $root = "native/windows/dist/Inkfinch"
+          $runtimeConfig = Get-Content "$root/Inkfinch.runtimeconfig.json" -Raw | ConvertFrom-Json
           if ($null -ne $runtimeConfig.runtimeOptions.includedFrameworks) {
               throw "The portable package must not include the .NET runtime."
           }
@@ -141,8 +141,8 @@ jobs:
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
-          name: markmen-windows-native
+          name: inkfinch-windows-native
           path: |
-            native/windows/src/Markmen.App/bin/**
+            native/windows/src/Inkfinch.App/bin/**
             native/windows/dist/**
           if-no-files-found: error

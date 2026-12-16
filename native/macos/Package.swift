@@ -3,23 +3,23 @@
 import PackageDescription
 
 let package = Package(
-    name: "Markmen",
+    name: "Inkfinch",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .library(name: "MarkmenCore", targets: ["MarkmenCore"]),
-        .executable(name: "Markmen", targets: ["MarkmenApp"])
+        .library(name: "InkfinchCore", targets: ["InkfinchCore"]),
+        .executable(name: "Inkfinch", targets: ["InkfinchApp"])
     ],
     targets: [
         .target(
-            name: "MarkmenCore",
-            path: "Sources/MarkmenCore"
+            name: "InkfinchCore",
+            path: "Sources/InkfinchCore"
         ),
         .executableTarget(
-            name: "MarkmenApp",
-            dependencies: ["MarkmenCore"],
-            path: "Sources/MarkmenApp",
+            name: "InkfinchApp",
+            dependencies: ["InkfinchCore"],
+            path: "Sources/InkfinchApp",
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("SwiftUI"),
@@ -28,9 +28,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "MarkmenCoreTests",
-            dependencies: ["MarkmenCore"],
-            path: "Tests/MarkmenCoreTests"
+            name: "InkfinchCoreTests",
+            dependencies: ["InkfinchCore"],
+            path: "Tests/InkfinchCoreTests"
         )
     ],
     swiftLanguageModes: [.v5]

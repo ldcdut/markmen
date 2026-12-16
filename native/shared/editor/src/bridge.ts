@@ -102,12 +102,12 @@ export type RendererRequestMessage = Extract<
 >;
 
 type HostWindow = Window & {
-  MarkmenNative?: {
+  InkfinchNative?: {
     receive: (message: NativeHostMessage | string) => void;
   };
   webkit?: {
     messageHandlers?: {
-      markmen?: {
+      inkfinch?: {
         postMessage: (message: RendererToHostMessage) => void;
       };
     };
@@ -140,7 +140,7 @@ export function detectNativePlatform(): NativePlatform {
 export function sendToHost(message: RendererToHostMessage): boolean {
   if (typeof window === "undefined") return false;
   const hostWindow = window as HostWindow;
-  const webkitHandler = hostWindow.webkit?.messageHandlers?.markmen;
+  const webkitHandler = hostWindow.webkit?.messageHandlers?.inkfinch;
   if (webkitHandler) {
     webkitHandler.postMessage(message);
     return true;
@@ -244,8 +244,8 @@ export function requestHost<T>(
 export function resolveNativeAssetUrl(platform: NativePlatform, absolutePath: string): string {
   const encoded = encodeURIComponent(absolutePath);
   return platform === "windows"
-    ? `https://markmen-asset.local/file?path=${encoded}`
-    : `markmen-asset://local/?path=${encoded}`;
+    ? `https://inkfinch-asset.local/file?path=${encoded}`
+    : `inkfinch-asset://local/?path=${encoded}`;
 }
 
 export function messageFor(error: unknown): string {
@@ -269,8 +269,8 @@ export function _resetNativeBridgeForTests(): void {
 function ensureGlobalReceiver(): void {
   if (typeof window === "undefined") return;
   const hostWindow = window as HostWindow;
-  if (hostWindow.MarkmenNative?.receive !== dispatchIncoming) {
-    hostWindow.MarkmenNative = { receive: dispatchIncoming };
+  if (hostWindow.InkfinchNative?.receive !== dispatchIncoming) {
+    hostWindow.InkfinchNative = { receive: dispatchIncoming };
   }
 }
 

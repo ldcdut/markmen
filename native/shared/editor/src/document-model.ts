@@ -86,10 +86,10 @@ export function localPathFromAssetSource(
 ): string | null {
   const trimmed = src.trim();
   if (!trimmed) return null;
-  if (/^markmen-asset:/i.test(trimmed)) {
+  if (/^inkfinch-asset:/i.test(trimmed)) {
     return decodeAssetUrlPath(trimmed);
   }
-  if (/^https:\/\/markmen-asset\.local\//i.test(trimmed)) {
+  if (/^https:\/\/inkfinch-asset\.local\//i.test(trimmed)) {
     return decodeAssetUrlPath(trimmed);
   }
   if (/^file:\/\//i.test(trimmed)) {

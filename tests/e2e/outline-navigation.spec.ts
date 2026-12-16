@@ -25,7 +25,7 @@ test("scrolls the editor to the selected outline heading", async ({ page }) => {
       ...Array.from({ length: 20 }, (_, index) => `启停说明 ${index + 1}。`)
     ].join("\n\n");
 
-    Object.defineProperty(window, "markmen", {
+    Object.defineProperty(window, "inkfinch", {
       configurable: true,
       value: {
         platform: "darwin",

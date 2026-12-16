@@ -236,7 +236,7 @@ function ThemePreview({ name, active, onSelect }: { name: ThemeName; active: boo
 function ShortcutList() {
   const isMac =
     typeof window !== "undefined" &&
-    (window.markmen?.platform === "darwin" || /Mac/i.test(navigator.platform));
+    (window.inkfinch?.platform === "darwin" || /Mac/i.test(navigator.platform));
   const shortcut = (key: string, options: { shift?: boolean; alt?: boolean } = {}) => {
     if (isMac) {
       const prefix = `${options.alt ? "⌥ " : ""}${options.shift ? "⇧ " : ""}`;

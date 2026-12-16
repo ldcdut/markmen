@@ -2,20 +2,20 @@
 
 Both native clients load the same bundled renderer from
 `native/shared/editor/dist/index.html` and exchange JSON objects through
-`window.MarkmenNative.receive(message)`.
+`window.InkfinchNative.receive(message)`.
 
 The renderer sends messages through:
 
-- macOS: `window.webkit.messageHandlers.markmen.postMessage(message)`
+- macOS: `window.webkit.messageHandlers.inkfinch.postMessage(message)`
 - Windows: `window.chrome.webview.postMessage(message)`
 
 The host injects messages by evaluating:
 
 ```javascript
-window.MarkmenNative.receive(<json-message>);
+window.InkfinchNative.receive(<json-message>);
 ```
 
-`window.MarkmenNative.receive` is installed while the renderer module loads,
+`window.InkfinchNative.receive` is installed while the renderer module loads,
 before React mounts. Messages that arrive before the document component is ready
 are queued and replayed when the receiver mounts. Hosts should still wait for
 the `ready` event whenever possible; after `ready`, no queueing delay applies.
@@ -58,7 +58,7 @@ list and restores the active document whenever tabs change.
 
 ## Host commands
 
-All commands are sent through `window.MarkmenNative.receive`:
+All commands are sent through `window.InkfinchNative.receive`:
 
 - `setPreferences`: `{ "type": "setPreferences", "preferences": { ... } }`
 - `setSourceMode`: `{ "type": "setSourceMode", "sourceMode": true }`
@@ -131,8 +131,8 @@ host must add the WebView's window offset before showing a native menu.
 
 The renderer converts local image paths into host-resolvable URLs:
 
-- macOS: `markmen-asset://local/?path=<percent-encoded absolute path>`
-- Windows: `https://markmen-asset.local/file?path=<percent-encoded absolute path>`
+- macOS: `inkfinch-asset://local/?path=<percent-encoded absolute path>`
+- Windows: `https://inkfinch-asset.local/file?path=<percent-encoded absolute path>`
 
 Both hosts must validate the file extension against the supported image set
 before returning bytes. macOS registers a `WKURLSchemeHandler`; Windows

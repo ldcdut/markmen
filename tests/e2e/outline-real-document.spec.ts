@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const DOCUMENT_PATH = "/tmp/markmen-outline-fixture.md";
+const DOCUMENT_PATH = "/tmp/inkfinch-outline-fixture.md";
 
 test("navigates to 4.1 in a large API document fixture", async ({ page }) => {
   const content = [
@@ -27,8 +27,8 @@ test("navigates to 4.1 in a large API document fixture", async ({ page }) => {
 
   await page.addInitScript(({ markdown }) => {
     const noopSubscription = () => () => undefined;
-    const documentPath = "/tmp/markmen-outline-fixture.md";
-    Object.defineProperty(window, "markmen", {
+    const documentPath = "/tmp/inkfinch-outline-fixture.md";
+    Object.defineProperty(window, "inkfinch", {
       configurable: true,
       value: {
         platform: "darwin",

@@ -1,10 +1,10 @@
 {
-  "name": "markmen",
-  "version": "1.0.1",
+  "name": "inkfinch",
+  "version": "1.1.0",
   "description": "A local-first Markdown reader.",
   "type": "module",
   "main": "electron/main.cjs",
-  "productName": "Markmen",
+  "productName": "Inkfinch",
   "author": "ldcdut",
   "license": "MIT",
   "private": true,
@@ -72,8 +72,8 @@
     "wait-on": "^9.0.1"
   },
   "build": {
-    "appId": "io.markmen.reader",
-    "productName": "Markmen",
+    "appId": "io.inkfinch.reader",
+    "productName": "Inkfinch",
     "asar": true,
     "electronLanguages": [
       "en",
@@ -169,8 +169,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Markmen",
-      "artifactName": "Markmen-Setup-${version}.${ext}"
+      "shortcutName": "Inkfinch",
+      "artifactName": "Inkfinch-Setup-${version}.${ext}"
     }
   }
 }

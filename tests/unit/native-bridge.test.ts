@@ -66,8 +66,8 @@ describe("native renderer shared fixtures", () => {
     const macPath = "/tmp/docs/assets/a b.png";
     const macUrl = resolveNativeAssetUrl("macos", macPath);
     const windowsUrl = resolveNativeAssetUrl("windows", "C:\\Users\\demo\\a.png");
-    expect(macUrl.startsWith("markmen-asset://local/?path=")).toBe(true);
-    expect(windowsUrl.startsWith("https://markmen-asset.local/file?path=")).toBe(true);
+    expect(macUrl.startsWith("inkfinch-asset://local/?path=")).toBe(true);
+    expect(windowsUrl.startsWith("https://inkfinch-asset.local/file?path=")).toBe(true);
     expect(localPathFromAssetSource(macUrl, null)).toBe(macPath);
     expect(localPathFromAssetSource(windowsUrl, null)).toBe("C:\\Users\\demo\\a.png");
   });
@@ -125,7 +125,7 @@ describe("native bridge transport", () => {
     });
     const windowMock: Record<string, unknown> =
       channel === "webkit"
-        ? { webkit: { messageHandlers: { markmen: { postMessage } } } }
+        ? { webkit: { messageHandlers: { inkfinch: { postMessage } } } }
         : { chrome: { webview: { postMessage } } };
     vi.stubGlobal("window", windowMock);
     const dispose = installNativeReceiver(() => undefined);
@@ -155,10 +155,10 @@ describe("native bridge transport", () => {
       method: "readFileDataUrl",
       params: { path: "/tmp/a.png" }
     });
-    const markmen = host.windowMock.MarkmenNative as {
+    const inkfinch = host.windowMock.InkfinchNative as {
       receive: (value: unknown) => void;
     };
-    markmen.receive({
+    inkfinch.receive({
       type: "response",
       requestId: message.requestId,
       ok: true,
@@ -178,10 +178,10 @@ describe("native bridge transport", () => {
     expect(host.messages).toHaveLength(1);
     const message = requestMessage(host.messages);
     expect(message.method).toBe("saveImage");
-    const markmen = host.windowMock.MarkmenNative as {
+    const inkfinch = host.windowMock.InkfinchNative as {
       receive: (value: unknown) => void;
     };
-    markmen.receive({
+    inkfinch.receive({
       type: "response",
       requestId: message.requestId,
       ok: true,
@@ -197,17 +197,17 @@ describe("native bridge transport", () => {
     const firstMessage = requestMessage(host.messages, 0);
     const secondMessage = requestMessage(host.messages, 1);
     expect(firstMessage.requestId).not.toBe(secondMessage.requestId);
-    const markmen = host.windowMock.MarkmenNative as {
+    const inkfinch = host.windowMock.InkfinchNative as {
       receive: (value: unknown) => void;
     };
-    markmen.receive({
+    inkfinch.receive({
       type: "response",
       requestId: secondMessage.requestId,
       ok: true,
       value: "second-value"
     });
     await expect(second).resolves.toBe("second-value");
-    markmen.receive({
+    inkfinch.receive({
       type: "response",
       requestId: firstMessage.requestId,
       ok: true,
@@ -254,15 +254,15 @@ describe("native bridge transport", () => {
     vi.resetModules();
     const postMessage = vi.fn();
     const windowMock: Record<string, unknown> = {
-      webkit: { messageHandlers: { markmen: { postMessage } } }
+      webkit: { messageHandlers: { inkfinch: { postMessage } } }
     };
     vi.stubGlobal("window", windowMock);
     const freshBridge = await import("../../native/shared/editor/src/bridge");
-    const markmen = windowMock.MarkmenNative as
+    const inkfinch = windowMock.InkfinchNative as
       | { receive: (value: unknown) => void }
       | undefined;
-    expect(markmen?.receive).toBeTypeOf("function");
-    markmen?.receive({
+    expect(inkfinch?.receive).toBeTypeOf("function");
+    inkfinch?.receive({
       type: "openDocument",
       document: {
         id: "early-document",

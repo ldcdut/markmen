@@ -56,7 +56,7 @@ jobs:
       - name: Build macOS package
         working-directory: native/macos
         env:
-          MARKMEN_RELEASE_TAG: ${{ github.ref_name }}
+          INKFINCH_RELEASE_TAG: ${{ github.ref_name }}
         run: |
           ./Scripts/build-app.sh
           ./Scripts/package-dmg.sh
@@ -67,21 +67,21 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           version="${tag#v}"
           version="${version%%-native.*}"
-          app="native/macos/build/Markmen.app"
-          dmg="native/macos/dist/Markmen-${version}-native-macos-arm64.dmg"
-          embedded_tag="$(plutil -extract MarkmenReleaseTag raw -o - "$app/Contents/Info.plist")"
+          app="native/macos/build/Inkfinch.app"
+          dmg="native/macos/dist/Inkfinch-${version}-native-macos-arm64.dmg"
+          embedded_tag="$(plutil -extract InkfinchReleaseTag raw -o - "$app/Contents/Info.plist")"
           if [[ "$embedded_tag" != "$tag" ]]; then
             echo "error: app release tag $embedded_tag does not match $tag" >&2
             exit 1
           fi
           codesign --verify --deep --strict "$app"
           hdiutil verify "$dmg" >/dev/null
-          test "$(lipo -archs "$app/Contents/MacOS/Markmen")" = "arm64"
+          test "$(lipo -archs "$app/Contents/MacOS/Inkfinch")" = "arm64"
 
       - name: Upload macOS package
         uses: actions/upload-artifact@v4
         with:
-          name: markmen-macos-release
+          name: inkfinch-macos-release
           path: native/macos/dist/*.dmg
           if-no-files-found: error
 
@@ -130,7 +130,7 @@ jobs:
 
       - name: Test .NET core
         shell: pwsh
-        run: dotnet test native/windows/tests/Markmen.Core.Tests/Markmen.Core.Tests.csproj --configuration Release
+        run: dotnet test native/windows/tests/Inkfinch.Core.Tests/Inkfinch.Core.Tests.csproj --configuration Release
 
       - name: Build and package Windows app
         shell: pwsh
@@ -149,8 +149,8 @@ jobs:
               throw "Invalid native release tag: $tag"
           }
           $version = $Matches.version
-          $root = "native/windows/dist/Markmen"
-          $runtimeConfig = Get-Content "$root/Markmen.runtimeconfig.json" -Raw | ConvertFrom-Json
+          $root = "native/windows/dist/Inkfinch"
+          $runtimeConfig = Get-Content "$root/Inkfinch.runtimeconfig.json" -Raw | ConvertFrom-Json
           if ($null -ne $runtimeConfig.runtimeOptions.includedFrameworks) {
               throw "The portable package must not include the .NET runtime."
           }
@@ -166,14 +166,14 @@ jobs:
           if (-not (Test-Path "$root/Microsoft.WindowsAppRuntime.Bootstrap.dll")) {
               throw "The Windows App Runtime bootstrap DLL is missing."
           }
-          if (-not (Test-Path "native/windows/dist/Markmen-$version-native-win-x64.zip")) {
+          if (-not (Test-Path "native/windows/dist/Inkfinch-$version-native-win-x64.zip")) {
               throw "The Windows native archive was not created."
           }
 
       - name: Upload Windows package
         uses: actions/upload-artifact@v4
         with:
-          name: markmen-windows-release
+          name: inkfinch-windows-release
           path: native/windows/dist/*-native-win-x64.zip
           if-no-files-found: error
 
@@ -201,8 +201,8 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           version="${tag#v}"
           version="${version%%-native.*}"
-          test -f "release-assets/Markmen-${version}-native-macos-arm64.dmg"
-          test -f "release-assets/Markmen-${version}-native-win-x64.zip"
+          test -f "release-assets/Inkfinch-${version}-native-macos-arm64.dmg"
+          test -f "release-assets/Inkfinch-${version}-native-win-x64.zip"
 
       - name: Generate checksums
         shell: bash
@@ -212,8 +212,8 @@ jobs:
           version="${version%%-native.*}"
           cd release-assets
           sha256sum \
-            "Markmen-${version}-native-macos-arm64.dmg" \
-            "Markmen-${version}-native-win-x64.zip" > SHA256SUMS.txt
+            "Inkfinch-${version}-native-macos-arm64.dmg" \
+            "Inkfinch-${version}-native-win-x64.zip" > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publish prerelease
@@ -227,10 +227,10 @@ jobs:
           version="${version%%-native.*}"
           notes_file="docs/releases/${tag}.md"
           args=(
-            "release-assets/Markmen-${version}-native-macos-arm64.dmg"
-            "release-assets/Markmen-${version}-native-win-x64.zip"
+            "release-assets/Inkfinch-${version}-native-macos-arm64.dmg"
+            "release-assets/Inkfinch-${version}-native-win-x64.zip"
             "release-assets/SHA256SUMS.txt"
-            --title "Markmen ${tag}"
+            --title "Inkfinch ${tag}"
             --prerelease
             --verify-tag
           )

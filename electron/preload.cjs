@@ -6,7 +6,7 @@ const subscribe = (channel, callback) => {
   return () => ipcRenderer.removeListener(channel, listener);
 };
 
-contextBridge.exposeInMainWorld("markmen", {
+contextBridge.exposeInMainWorld("inkfinch", {
   platform: process.platform,
   getBootstrap: () => ipcRenderer.invoke("app:bootstrap"),
   saveSettings: (settings) => ipcRenderer.invoke("settings:save", settings),

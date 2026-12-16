@@ -1,7 +1,7 @@
-# Markmen for Windows
+# Inkfinch for Windows
 
 Native Windows client built with C# 14, .NET 10, WinUI 3, and WebView2. The
-current default version is `1.0.1`.
+current default version is `1.1.0`, with release tag `v1.1.0-native.1`.
 
 ## Requirements
 
@@ -14,8 +14,8 @@ The published portable ZIP is framework-dependent. Target machines need the
 .NET 10 Desktop Runtime (x64), Windows App Runtime 2.7 (x64), and WebView2
 Runtime. If .NET or Windows App Runtime is missing, the application host shows
 an installation prompt and opens the corresponding official download page.
-If WebView2 Runtime is missing, Markmen shows its own prompt and opens the
-official WebView2 download page. Markmen does not download or execute installers
+If WebView2 Runtime is missing, Inkfinch shows its own prompt and opens the
+official WebView2 download page. Inkfinch does not download or execute installers
 silently.
 
 ## Build
@@ -28,8 +28,8 @@ From this directory:
 
 The script builds `native/shared/editor`, generates MSIX logo assets from
 `build/icon.png`, publishes a framework-dependent unpackaged x64 build to
-`dist\Markmen`, and creates
-`dist\Markmen-1.0.1-native-win-x64.zip`.
+`dist\Inkfinch`, and creates
+`dist\Inkfinch-1.1.0-native-win-x64.zip`.
 
 Useful variations:
 
@@ -58,20 +58,20 @@ version to both publish targets:
 - The MSIX manifest is generated from `Package.appxmanifest` with its
   `Identity/@Version` stamped to the normalized version.
 - The portable archive is named
-  `dist\Markmen-<Version>-native-win-x64.zip`, matching the product version.
+  `dist\Inkfinch-<Version>-native-win-x64.zip`, matching the product version.
 - `-ReleaseTag` accepts `v<Version>-native.N` and is embedded as
-  `MarkmenReleaseTag` assembly metadata for update checks. Its numeric version
-  must match `-Version`; the default is `v1.0.1-native.5`.
+  `InkfinchReleaseTag` assembly metadata for update checks. Its numeric version
+  must match `-Version`; the default is `v1.1.0-native.1`.
 
-The default `Version` in `src/Markmen.App/Markmen.App.csproj` and the default
-`Identity/@Version` in `Package.appxmanifest` are both `1.0.1` /
-`1.0.1.0`; keep them in sync when changing the repository default.
+The default `Version` in `src/Inkfinch.App/Inkfinch.App.csproj` and the default
+`Identity/@Version` in `Package.appxmanifest` are both `1.1.0` /
+`1.1.0.0`; keep them in sync when changing the repository default.
 
 ## Tests and compile checks
 
 ```powershell
-dotnet test tests\Markmen.Core.Tests\Markmen.Core.Tests.csproj -c Release
-dotnet build src\Markmen.App\Markmen.App.csproj -c Release -r win-x64
+dotnet test tests\Inkfinch.Core.Tests\Inkfinch.Core.Tests.csproj -c Release
+dotnet build src\Inkfinch.App\Inkfinch.App.csproj -c Release -r win-x64
 ```
 
 The Core test project loads the shared cross-platform fixtures from
@@ -80,9 +80,9 @@ The Core test project loads the shared cross-platform fixtures from
 ## Structure
 
 ```text
-src/Markmen.Core/       Pure document, workspace, settings, path, and image logic
-src/Markmen.App/        WinUI 3 entry point, window, native sidebar, pickers, WebView2 bridge
-tests/Markmen.Core.Tests/  Core unit tests
+src/Inkfinch.Core/       Pure document, workspace, settings, path, and image logic
+src/Inkfinch.App/        WinUI 3 entry point, window, native sidebar, pickers, WebView2 bridge
+tests/Inkfinch.Core.Tests/  Core unit tests
 build.ps1               Renderer build, asset generation, publish, optional MSIX
 ```
 
@@ -94,12 +94,12 @@ WebView2 Runtime on Windows 10.
 
 The client checks GitHub Releases after startup at most once every 24 hours.
 Users can disable automatic checks in Preferences or run “帮助 → 检查更新…”
-manually. Markmen only opens the official ZIP download and never downloads,
+manually. Inkfinch only opens the official ZIP download and never downloads,
 installs, or replaces the application automatically.
 
 ## Notes
 
-- Markmen is single-instance. `Program.Main` registers an `AppInstance` key,
+- Inkfinch is single-instance. `Program.Main` registers an `AppInstance` key,
   redirects secondary activations to the primary window, and dispatches them
   onto the UI thread.
 - File activation (`FileActivatedEventArgs`), launch arguments, and
@@ -112,4 +112,6 @@ installs, or replaces the application automatically.
 - Unpackaged file associations require an installer or registry registration;
   `Package.appxmanifest` defines the associations for the MSIX target.
 - The application stores settings and sessions in
-  `%LOCALAPPDATA%\Markmen`.
+  `%LOCALAPPDATA%\Inkfinch`. On first run, an existing
+  `%LOCALAPPDATA%\Markmen` directory is copied into the new location without
+  deleting or overwriting existing Inkfinch data.

@@ -6,11 +6,11 @@ MACOS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 ROOT_DIR="$(cd "$MACOS_DIR/../.." && pwd)"
 RENDERER_DIR="$ROOT_DIR/native/shared/editor/dist"
 ICON_SOURCE="$ROOT_DIR/build/icon.png"
-APP_DIR="$MACOS_DIR/build/Markmen.app"
+APP_DIR="$MACOS_DIR/build/Inkfinch.app"
 PROJECT_VERSION="$(node -p "require('$ROOT_DIR/package.json').version")"
 INFO_VERSION="$(plutil -extract CFBundleShortVersionString raw -o - "$MACOS_DIR/Resources/Info.plist")"
-INFO_RELEASE_TAG="$(plutil -extract MarkmenReleaseTag raw -o - "$MACOS_DIR/Resources/Info.plist")"
-BUILD_RELEASE_TAG="${MARKMEN_RELEASE_TAG:-$INFO_RELEASE_TAG}"
+INFO_RELEASE_TAG="$(plutil -extract InkfinchReleaseTag raw -o - "$MACOS_DIR/Resources/Info.plist")"
+BUILD_RELEASE_TAG="${INKFINCH_RELEASE_TAG:-$INFO_RELEASE_TAG}"
 
 if [[ "$INFO_VERSION" != "$PROJECT_VERSION" ]]; then
   echo "error: Info.plist version $INFO_VERSION does not match project version $PROJECT_VERSION" >&2
@@ -38,7 +38,7 @@ fi
 cd "$MACOS_DIR"
 swift build -c release
 BIN_DIR="$(swift build -c release --show-bin-path)"
-EXECUTABLE="$BIN_DIR/Markmen"
+EXECUTABLE="$BIN_DIR/Inkfinch"
 
 if [[ ! -x "$EXECUTABLE" ]]; then
   echo "error: built executable not found at $EXECUTABLE" >&2
@@ -48,12 +48,12 @@ fi
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources/Renderer"
 
-cp "$EXECUTABLE" "$APP_DIR/Contents/MacOS/Markmen"
-chmod 755 "$APP_DIR/Contents/MacOS/Markmen"
+cp "$EXECUTABLE" "$APP_DIR/Contents/MacOS/Inkfinch"
+chmod 755 "$APP_DIR/Contents/MacOS/Inkfinch"
 cp "$MACOS_DIR/Resources/Info.plist" "$APP_DIR/Contents/Info.plist"
 if [[ "$BUILD_RELEASE_TAG" != "$INFO_RELEASE_TAG" ]]; then
   /usr/libexec/PlistBuddy \
-    -c "Set :MarkmenReleaseTag $BUILD_RELEASE_TAG" \
+    -c "Set :InkfinchReleaseTag $BUILD_RELEASE_TAG" \
     "$APP_DIR/Contents/Info.plist"
 fi
 printf 'APPL????' > "$APP_DIR/Contents/PkgInfo"
@@ -81,6 +81,6 @@ codesign --verify --deep --strict "$APP_DIR"
 
 echo "Built $APP_DIR"
 echo "  release:    $BUILD_RELEASE_TAG"
-echo "  executable: $(du -h "$APP_DIR/Contents/MacOS/Markmen" | awk '{print $1}')"
+echo "  executable: $(du -h "$APP_DIR/Contents/MacOS/Inkfinch" | awk '{print $1}')"
 echo "  renderer:   $(du -sh "$APP_DIR/Contents/Resources/Renderer" | awk '{print $1}')"
 echo "  bundle:     $(du -sh "$APP_DIR" | awk '{print $1}')"

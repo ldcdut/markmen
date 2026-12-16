@@ -69,7 +69,7 @@ export function resolveAssetPath(documentPath: string | null, src: string): stri
 }
 
 export function toAssetUrl(absolutePath: string): string {
-  return `markmen-asset://local/?path=${encodeURIComponent(absolutePath)}`;
+  return `inkfinch-asset://local/?path=${encodeURIComponent(absolutePath)}`;
 }
 
 export function fileUrlToPath(value: string): string | null {

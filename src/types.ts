@@ -102,7 +102,7 @@ export type BootstrapResult = {
   platform: string;
 };
 
-export type MarkmenApi = {
+export type InkfinchApi = {
   platform: string;
   getBootstrap: () => Promise<BootstrapResult>;
   saveSettings: (settings: AppSettings) => Promise<{ ok: boolean }>;
@@ -154,6 +154,6 @@ export type MarkmenApi = {
 
 declare global {
   interface Window {
-    markmen?: MarkmenApi;
+    inkfinch?: InkfinchApi;
   }
 }

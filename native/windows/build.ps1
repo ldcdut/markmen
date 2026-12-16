@@ -2,8 +2,8 @@ param(
     [ValidateSet("Debug", "Release")]
     [string]$Configuration = "Release",
     [string]$Runtime = "win-x64",
-    [string]$Version = "1.0.1",
-    [string]$ReleaseTag = "v1.0.1-native.5",
+    [string]$Version = "1.1.0",
+    [string]$ReleaseTag = "v1.1.0-native.1",
     [switch]$Package,
     [switch]$SkipRendererBuild
 )
@@ -14,7 +14,7 @@ $versionMatch = [regex]::Match(
     $Version,
     '^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:\.(?<revision>\d+))?$')
 if (-not $versionMatch.Success) {
-    throw "-Version must use MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH.REVISION (for example 1.0.1)."
+    throw "-Version must use MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH.REVISION (for example 1.1.0)."
 }
 
 $major = [int]$versionMatch.Groups['major'].Value
@@ -41,7 +41,7 @@ $releaseTagMatch = [regex]::Match(
     $ReleaseTag,
     '^v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-native\.(?<native>\d+)$')
 if (-not $releaseTagMatch.Success) {
-    throw "-ReleaseTag must use vMAJOR.MINOR.PATCH-native.BUILD (for example v1.0.1-native.4)."
+    throw "-ReleaseTag must use vMAJOR.MINOR.PATCH-native.BUILD (for example v1.1.0-native.1)."
 }
 $tagMajor = [int]$releaseTagMatch.Groups['major'].Value
 $tagMinor = [int]$releaseTagMatch.Groups['minor'].Value
@@ -59,13 +59,13 @@ $versionProperties = @(
     "-p:AssemblyVersion=$msixVersion",
     "-p:FileVersion=$msixVersion",
     "-p:InformationalVersion=$productVersion",
-    "-p:MarkmenReleaseTag=$ReleaseTag"
+    "-p:InkfinchReleaseTag=$ReleaseTag"
 )
 
 $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repositoryRoot = (Resolve-Path (Join-Path $scriptDirectory "../..")).Path
-$appDirectory = Join-Path $scriptDirectory "src/Markmen.App"
-$projectPath = Join-Path $appDirectory "Markmen.App.csproj"
+$appDirectory = Join-Path $scriptDirectory "src/Inkfinch.App"
+$projectPath = Join-Path $appDirectory "Inkfinch.App.csproj"
 $sourceManifest = Join-Path $appDirectory "Package.appxmanifest"
 $rendererIndex = Join-Path $scriptDirectory "../shared/editor/dist/index.html"
 $sourceIcon = Join-Path $repositoryRoot "build/icon.png"
@@ -145,7 +145,7 @@ New-AppLogo -Source $sourceIcon -Destination (Join-Path $assetDirectory "StoreLo
 New-AppLogo -Source $sourceIcon -Destination (Join-Path $assetDirectory "SplashScreen.png") -Width 620 -Height 300
 
 $outputRoot = Join-Path $scriptDirectory "dist"
-$portableOutput = Join-Path $outputRoot "Markmen"
+$portableOutput = Join-Path $outputRoot "Inkfinch"
 if (Test-Path $portableOutput) {
     Remove-Item -Recurse -Force $portableOutput
 }
@@ -164,22 +164,22 @@ $publishArguments = @(
     "-o", $portableOutput
 ) + $versionProperties
 
-Write-Host "Publishing unpackaged Markmen $productVersion for $Runtime..."
+Write-Host "Publishing unpackaged Inkfinch $productVersion for $Runtime..."
 & dotnet @publishArguments
 if ($LASTEXITCODE -ne 0) {
     throw "dotnet publish failed with exit code $LASTEXITCODE."
 }
 
-$runtimeConfigPath = Join-Path $portableOutput "Markmen.runtimeconfig.json"
+$runtimeConfigPath = Join-Path $portableOutput "Inkfinch.runtimeconfig.json"
 if (-not (Test-Path $runtimeConfigPath)) {
     throw "Framework-dependent runtime config was not found at $runtimeConfigPath."
 }
 $runtimeConfig = Get-Content $runtimeConfigPath -Raw | ConvertFrom-Json
 if ($null -ne $runtimeConfig.runtimeOptions.includedFrameworks) {
-    throw "Markmen.runtimeconfig.json includes the .NET runtime instead of referencing it."
+    throw "Inkfinch.runtimeconfig.json includes the .NET runtime instead of referencing it."
 }
 if (@($runtimeConfig.runtimeOptions.frameworks).Count -eq 0) {
-    throw "Markmen.runtimeconfig.json does not declare a required .NET framework."
+    throw "Inkfinch.runtimeconfig.json does not declare a required .NET framework."
 }
 if (Test-Path (Join-Path $portableOutput "coreclr.dll")) {
     throw "Portable output unexpectedly contains coreclr.dll."
@@ -191,7 +191,7 @@ if (-not (Test-Path (Join-Path $portableOutput "Microsoft.WindowsAppRuntime.Boot
     throw "Windows App Runtime bootstrap DLL is missing."
 }
 
-$archivePath = Join-Path $outputRoot "Markmen-$productVersion-native-$Runtime.zip"
+$archivePath = Join-Path $outputRoot "Inkfinch-$productVersion-native-$Runtime.zip"
 if (Test-Path $archivePath) {
     Remove-Item -Force $archivePath
 }

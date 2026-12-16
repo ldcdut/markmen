@@ -14,9 +14,10 @@ const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
+const { migrateLegacyDirectory } = require("./brand-migration.cjs");
 
 const isDev = Boolean(process.env.VITE_DEV_SERVER_URL);
-const isNewWindowInstance = process.env.MARKMEN_NEW_WINDOW === "1";
+const isNewWindowInstance = process.env.INKFINCH_NEW_WINDOW === "1";
 const supportedExtensions = new Set([
   ".md", ".markdown", ".mmd", ".mdown", ".mkd", ".mdwn", ".mdtxt",
   ".mdtext", ".rmarkdown", ".rmd", ".apib", ".qmd", ".mdx", ".txt", ".text"
@@ -32,7 +33,7 @@ let rendererReady = false;
 
 protocol.registerSchemesAsPrivileged([
   {
-    scheme: "markmen-asset",
+    scheme: "inkfinch-asset",
     privileges: {
       standard: true,
       secure: true,
@@ -43,13 +44,26 @@ protocol.registerSchemesAsPrivileged([
   }
 ]);
 
-app.setName("Markmen");
+app.setName("Inkfinch");
 app.setAboutPanelOptions({
-  applicationName: "Markmen",
+  applicationName: "Inkfinch",
   applicationVersion: app.getVersion(),
   version: app.getVersion(),
   copyright: "本地优先的 Markdown 阅读器"
 });
+
+const userDataDirectory = app.getPath("userData");
+const legacyUserDataDirectory = path.join(
+  path.dirname(userDataDirectory),
+  "Markmen"
+);
+const migrationResult = migrateLegacyDirectory(
+  userDataDirectory,
+  legacyUserDataDirectory
+);
+if (migrationResult?.status === "failed") {
+  console.warn("[Inkfinch] 无法迁移旧版用户数据：", migrationResult.error);
+}
 
 function sendToRenderer(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) {
@@ -190,16 +204,16 @@ function createMenu() {
   });
   const template = [
     {
-      label: "Markmen",
+      label: "Inkfinch",
       submenu: [
-        { role: "about", label: "关于 Markmen" },
+        { role: "about", label: "关于 Inkfinch" },
         action("偏好设置…", "preferences", "CmdOrCtrl+,"),
         { type: "separator" },
-        { role: "hide", label: "隐藏 Markmen" },
+        { role: "hide", label: "隐藏 Inkfinch" },
         { role: "hideOthers", label: "隐藏其他" },
         { role: "unhide", label: "全部显示" },
         { type: "separator" },
-        { role: "quit", label: "退出 Markmen" }
+        { role: "quit", label: "退出 Inkfinch" }
       ]
     },
     {
@@ -315,7 +329,7 @@ function createMenu() {
         action("Markdown 语法参考", "syntax"),
         action("键盘快捷键", "shortcuts"),
         { type: "separator" },
-        action("关于 Markmen", "about")
+        action("关于 Inkfinch", "about")
       ]
     }
   ];
@@ -339,7 +353,7 @@ function safeFolderEntries(dirPath) {
 }
 
 async function writeAtomic(filePath, content) {
-  const temporaryPath = `${filePath}.markmen-${process.pid}-${randomUUID()}.tmp`;
+  const temporaryPath = `${filePath}.inkfinch-${process.pid}-${randomUUID()}.tmp`;
   try {
     await fs.writeFile(temporaryPath, content, "utf8");
     await fs.rename(temporaryPath, filePath);
@@ -355,7 +369,7 @@ async function createFile(filePath, content) {
 
 async function exportPdf(payload) {
   const { filePath, html } = payload;
-  const temporaryDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "markmen-print-"));
+  const temporaryDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "inkfinch-print-"));
   const temporaryHtml = path.join(temporaryDirectory, "document.html");
   let printWindow = null;
   try {
@@ -388,7 +402,7 @@ async function exportPdf(payload) {
 }
 
 function registerLocalAssetProtocol() {
-  protocol.handle("markmen-asset", async (request) => {
+  protocol.handle("inkfinch-asset", async (request) => {
     try {
       const url = new URL(request.url);
       const assetPath = url.searchParams.get("path");
@@ -565,7 +579,7 @@ function registerIpc() {
     spawn(process.execPath, args, {
       detached: true,
       stdio: "ignore",
-      env: { ...process.env, MARKMEN_NEW_WINDOW: "1" }
+      env: { ...process.env, INKFINCH_NEW_WINDOW: "1" }
     }).unref();
     return { ok: true };
   });
@@ -633,7 +647,7 @@ async function createWindow() {
     height: 780,
     minWidth: 620,
     minHeight: 440,
-    title: "Markmen",
+    title: "Inkfinch",
     titleBarStyle: isMac ? "hiddenInset" : "hidden",
     ...(isMac ? { trafficLightPosition: { x: 12, y: 12 } } : {}),
     ...(isMac ? {} : {

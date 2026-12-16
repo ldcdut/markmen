@@ -37,7 +37,7 @@ export function CodeBlockView({ node, selected }: ReactNodeViewProps) {
     let cancelled = false;
     let timer: number | undefined;
     const render = async () => {
-      const id = `markmen-mermaid-${Date.now()}-${mermaidCounter++}`;
+      const id = `inkfinch-mermaid-${Date.now()}-${mermaidCounter++}`;
       try {
         const module = await import("mermaid");
         const mermaid = module.default;

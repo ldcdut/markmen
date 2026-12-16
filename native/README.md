@@ -1,4 +1,4 @@
-# Markmen native clients
+# Inkfinch native clients
 
 The native clients keep the operating-system shell in the platform language
 while sharing the Markdown document surface:
@@ -26,15 +26,15 @@ macOS:
 cd native/macos
 swift test
 ./Scripts/build-app.sh
-open build/Markmen.app
+open build/Inkfinch.app
 ```
 
 Windows:
 
 ```bash
 cd native/windows
-dotnet test Markmen.sln
-dotnet build src/Markmen.App/Markmen.App.csproj -c Release
+dotnet test Inkfinch.sln
+dotnet build src/Inkfinch.App/Inkfinch.App.csproj -c Release
 ```
 
 The Windows client targets .NET 10 and WinUI 3. It must be built and run on

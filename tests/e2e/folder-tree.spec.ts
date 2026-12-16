@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const ROOT = "/tmp/markmen-folder-fixture/docs";
+const ROOT = "/tmp/inkfinch-folder-fixture/docs";
 const FILE = `${ROOT}/手册/14-千川接口明细.md`;
 
 test("follows the active document directory and reveals its full path", async ({ page }) => {
@@ -27,7 +27,7 @@ test("follows the active document directory and reveals its full path", async ({
       content: "# 14 · 千川接口明细\n\n正文"
     });
     const noopSubscription = () => () => undefined;
-    Object.defineProperty(window, "markmen", {
+    Object.defineProperty(window, "inkfinch", {
       configurable: true,
       value: {
         platform: "darwin",
@@ -62,7 +62,7 @@ test("follows the active document directory and reveals its full path", async ({
 });
 
 test("loads the folder tree from Windows-style paths", async ({ page }) => {
-  const root = "C:\\Users\\markmen\\Documents\\docs";
+  const root = "C:\\Users\\inkfinch\\Documents\\docs";
   const file = `${root}\\手册\\14-千川接口明细.md`;
   await page.addInitScript(({ rootPath, filePath }) => {
     const folders: Record<string, Array<{ name: string; path: string; type: string }>> = {
@@ -78,7 +78,7 @@ test("loads the folder tree from Windows-style paths", async ({ page }) => {
     };
     const basename = (value: string) => value.split(/[\\/]/).filter(Boolean).at(-1) || value;
     const noopSubscription = () => () => undefined;
-    Object.defineProperty(window, "markmen", {
+    Object.defineProperty(window, "inkfinch", {
       configurable: true,
       value: {
         platform: "win32",
@@ -128,7 +128,7 @@ test("loads the folder tree from Windows-style paths", async ({ page }) => {
 });
 
 test("derives the folder tree from a Windows document when no folder was saved", async ({ page }) => {
-  const root = "C:\\Users\\markmen\\Documents\\docs";
+  const root = "C:\\Users\\inkfinch\\Documents\\docs";
   const file = `${root}\\手册\\01-登录权限与系统管理.md`;
   await page.addInitScript(({ rootPath, filePath }) => {
     const basename = (value: string) => value.split(/[\\/]/).filter(Boolean).at(-1) || value;
@@ -140,7 +140,7 @@ test("derives the folder tree from a Windows document when no folder was saved",
       ]
     };
     const noopSubscription = () => () => undefined;
-    Object.defineProperty(window, "markmen", {
+    Object.defineProperty(window, "inkfinch", {
       configurable: true,
       value: {
         platform: "win32",

@@ -30,12 +30,12 @@ describe("portable paths", () => {
     );
     expect(resolveAssetPath("/tmp/docs/doc.md", "https://example.com/a.png")).toBeNull();
     expect(resolveAssetPath("/tmp/docs/doc.md", "data:image/png;base64,abc")).toBeNull();
-    expect(resolveAssetPath("/tmp/docs/doc.md", "markmen-asset://local/?path=x")).toBeNull();
+    expect(resolveAssetPath("/tmp/docs/doc.md", "inkfinch-asset://local/?path=x")).toBeNull();
     expect(resolveAssetPath("/tmp/docs/doc.md", "file:///tmp/a.png")).toBeNull();
   });
 
   it("formats asset URLs and file URLs", () => {
-    expect(toAssetUrl("/tmp/a b#c.png")).toBe("markmen-asset://local/?path=%2Ftmp%2Fa%20b%23c.png");
+    expect(toAssetUrl("/tmp/a b#c.png")).toBe("inkfinch-asset://local/?path=%2Ftmp%2Fa%20b%23c.png");
     expect(fileUrlToPath("file:///tmp/a%20b.png")).toBe("/tmp/a b.png");
     expect(fileUrlToPath("file:///C:/Users/demo/a.png")).toBe("C:/Users/demo/a.png");
   });

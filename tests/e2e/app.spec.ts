@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(window, "markmen", {
+    Object.defineProperty(window, "inkfinch", {
       configurable: true,
       value: {
         platform: "darwin",
@@ -18,9 +18,9 @@ test.beforeEach(async ({ page }) => {
         onOpenPaths: () => () => undefined,
         onBeforeClose: () => () => undefined,
         confirmClose: () => undefined,
-        showSaveDialog: async () => "/tmp/markmen-web-test.md",
-        createFile: async () => ({ ok: true, path: "/tmp/markmen-web-test.md" }),
-        writeFile: async () => ({ ok: true, path: "/tmp/markmen-web-test.md" }),
+        showSaveDialog: async () => "/tmp/inkfinch-web-test.md",
+        createFile: async () => ({ ok: true, path: "/tmp/inkfinch-web-test.md" }),
+        writeFile: async () => ({ ok: true, path: "/tmp/inkfinch-web-test.md" }),
         exportDocument: async () => ({ ok: true, path: "/tmp/export.pdf" })
       }
     });
@@ -31,7 +31,7 @@ test("renders the editor shell and welcome document", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".app")).toBeVisible();
   await expect(page.locator(".document-tab")).toHaveCount(1);
-  await expect(page.locator(".markdown-prose h1").first()).toHaveText("欢迎使用 Markmen");
+  await expect(page.locator(".markdown-prose h1").first()).toHaveText("欢迎使用 Inkfinch");
   await expect(page.locator(".outline-row")).toHaveCount(3);
   await expect(page.locator(".status-bar")).toContainText("字");
   await expect(page.locator(".format-toolbar")).toBeVisible();
@@ -48,7 +48,7 @@ test("creates, edits and switches between documents", async ({ page }) => {
   await expect(editor.locator("h1")).toHaveText("新的文档");
   await expect(page.locator(".unsaved-dot")).toHaveCount(1);
   await page.locator(".document-tab").first().click();
-  await expect(page.locator(".markdown-prose h1").first()).toHaveText("欢迎使用 Markmen");
+  await expect(page.locator(".markdown-prose h1").first()).toHaveText("欢迎使用 Inkfinch");
   await page.locator(".document-tab").nth(1).click();
   await expect(page.locator(".markdown-prose h1").first()).toHaveText("新的文档");
 });
@@ -67,7 +67,7 @@ test("opens preferences and changes visual theme", async ({ page }) => {
     titleBarThemes.push(dark);
   });
   await page.addInitScript(() => {
-    const api = window.markmen;
+    const api = window.inkfinch;
     if (!api) return;
     api.setTitleBarTheme = async ({ dark }: { dark: boolean }) => {
         await (window as unknown as { recordTitleBarTheme: (value: boolean) => Promise<void> })
@@ -124,7 +124,7 @@ test("keeps titlebar blank space draggable", async ({ page }) => {
 
 test("keeps Windows titlebar controls and tabs separated", async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(window, "markmen", {
+    Object.defineProperty(window, "inkfinch", {
       configurable: true,
       value: {
         platform: "win32",
