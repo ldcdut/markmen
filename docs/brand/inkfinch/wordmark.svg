@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600">
+  <title>Inkfinch / 墨雀 brand lockup</title>
+
+  <g transform="translate(72 44) scale(.5)">
+    <rect x="24" y="24" width="976" height="976" rx="220" fill="#F6F0E4"/>
+    <rect x="56" y="56" width="912" height="912" rx="190" fill="none" stroke="#E7DBC7" stroke-width="10"/>
+    <path d="M472 514 224 588 274 640 332 612 372 682 512 624Z" fill="#17252F"/>
+    <path d="M218 748C382 718 622 752 810 714" fill="none" stroke="#17252F" stroke-width="24" stroke-linecap="round"/>
+    <path d="M556 650 556 716 526 730M556 716 588 728M616 640 628 706 598 720M628 706 660 714"
+          fill="none" stroke="#17252F" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M714 404C694 318 606 284 526 320 438 360 412 470 430 564 444 638 510 680 588 666 676 650 750 570 760 484 766 444 750 412 714 404Z"
+          fill="#17252F"/>
+    <path d="M482 428C560 392 656 398 712 440 690 514 640 582 574 624 528 578 484 530 430 492 444 466 462 444 482 428Z"
+          fill="#FBF7EF"/>
+    <path d="M712 440 630 414 668 495Z" fill="#D9C8AA"/>
+    <path d="M630 414 668 495" fill="none" stroke="#287873" stroke-width="10" stroke-linecap="round"/>
+    <path d="M510 470C556 458 606 462 652 476M490 516C534 508 580 517 618 534M548 566C572 554 594 543 612 531"
+          fill="none" stroke="#17252F" stroke-width="14" stroke-linecap="round" opacity=".32"/>
+    <path d="M748 376 866 424 742 468Z" fill="#E76043"/>
+    <circle cx="676" cy="378" r="14" fill="#FBF7EF"/>
+  </g>
+
+  <g font-family="'Avenir Next', 'Helvetica Neue', Arial, sans-serif" fill="#17252F">
+    <text x="640" y="305" font-size="184" font-weight="700" letter-spacing="-6">Inkfinch</text>
+    <circle cx="1455" cy="244" r="33" fill="#E76043"/>
+    <text x="648" y="410" font-family="'PingFang SC', 'Hiragino Sans GB', sans-serif"
+          font-size="76" font-weight="600" letter-spacing="18">墨雀</text>
+    <text x="648" y="494" font-size="30" font-weight="600" letter-spacing="7" fill="#287873">MARKDOWN READER</text>
+  </g>
+</svg>
